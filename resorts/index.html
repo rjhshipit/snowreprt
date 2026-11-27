@@ -32,8 +32,8 @@
    <div class="atlas-intro"><div class="atlas-kicker"><i data-icon="compass"></i> Global snow atlas</div><p class="page-heading" data-heading="overview">Snow report<span>.</span></p></div>
    <div class="atlas-directory" id="atlas-directory">
     <label class="atlas-search"><i data-icon="search"></i><input id="place-query" type="search" placeholder="Search resorts, peaks, towns" aria-label="Search resorts, peaks and towns" autocomplete="off"></label>
-    <div class="find-options"><label class="region-select"><i data-icon="globe"></i><select id="globe-region" aria-label="Snowglobe region"><option>All regions</option></select><i data-icon="chevron"></i></label><button id="snow-sort" aria-pressed="false" title="Sort by snowfall in the last 24 hours"><i data-icon="sort"></i>24h snow</button></div>
-    <div class="atlas-list-head"><span id="places-heading">Featured resorts</span><span id="places-count">50 resorts</span></div>
+    <div class="find-options"><label class="region-select"><i data-icon="globe"></i><select id="globe-region" aria-label="Snowglobe region or country"><option>All regions</option></select><i data-icon="chevron"></i></label><button id="snow-sort" aria-pressed="false" title="Sort by snowfall in the last 24 hours"><i data-icon="sort"></i>24h snow</button></div>
+    <div class="atlas-list-head"><span id="places-heading">Resort directory</span><span id="places-count">Loading resorts…</span></div>
     <div id="place-results" class="place-results" aria-label="Places to explore"></div>
    </div>
    <div class="atlas-local" id="atlas-local" hidden></div>
@@ -41,7 +41,7 @@
   </aside>
   <div class="atlas-viewport">
   <div class="scene-toolbar">
-   <div id="mobile-scene-heading" class="mobile-scene-heading"><h2>Snowglobe</h2><small>50 featured resorts</small></div>
+   <div id="mobile-scene-heading" class="mobile-scene-heading"><h2>Snowglobe</h2><small>Loading resorts…</small></div>
    <div class="scene-top"><div class="scene-mode" aria-label="Map view"><button id="view-world" aria-pressed="true"><img src="/snowglobe.svg" width="18" height="18" alt="">Snowglobe</button><button id="view-terrain" aria-pressed="false" title="Explore local resort topography"><i data-icon="mountain"></i>3D terrain</button></div></div>
    <button id="scene-labels" class="scene-labels" aria-label="Toggle place labels" aria-pressed="true" title="Place labels"><i data-icon="tag"></i><span>Labels</span></button>
   </div>

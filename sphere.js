@@ -99,7 +99,11 @@ export function createSphere(holder, {resorts, labels, localPlaces, getSignal, o
   let engine=null,filename='./globe/earth.webp',w=0,h=0,radius=0,dpr=1,active=true;
   let view={...startingView}, markers=resorts,selected=null,rAF=0,settled=0,flight=0,moving=false,labelsOn=true;
   const hits=[];
-  const relief=createGlobeRelief(resorts,invalidate);
+  const relief=createGlobeRelief(resorts.filter(r=>r.hasTerrain),invalidate);
+  const vectors=new Map(resorts.map(r=>{
+    const lat=r.mapLat*RAD,lon=r.mapLon*RAD,cosLat=Math.cos(lat);
+    return [r.id,[cosLat*Math.cos(lon),cosLat*Math.sin(lon),Math.sin(lat)]];
+  }));
   const halo=holder.querySelector('.earth-halo');
   const scale=document.createElement('div');
   scale.className='globe-scale';scale.hidden=true;
@@ -168,13 +172,35 @@ export function createSphere(holder, {resorts, labels, localPlaces, getSignal, o
   }
   function placePins(){
     hits.length=0;
-    const groups=[],gap=view.zoom<1.8?38:22,individual=view.zoom>=2.35;
-    const visibleLabels=new Set();
-    const candidates=markers.map(r=>({r,...project(r.mapLat,r.mapLon)})).filter(p=>p.z>.06&&p.x>-5&&p.x<w+5&&p.y>-5&&p.y<h+5);
-    candidates.sort((a,b)=>(b.r.id===selected)-(a.r.id===selected)||b.z-a.z);
-    for(const p of candidates){
-      const group=!individual&&groups.find(g=>g.members[0].id!==selected && p.r.id!==selected && Math.hypot(g.x-p.x,g.y-p.y)<gap);
-      if(group)group.members.push(p.r);else groups.push({x:p.x,y:p.y,z:p.z,members:[p.r]});
+    const groups=[],grid=new Map(),visibleLabels=new Set();
+    const gap=view.zoom<2?30:view.zoom<12?24:18;
+    const individual=view.zoom>=2.35;
+    const lng=view.lon*RAD,lat=view.lat*RAD;
+    const cl=Math.cos(lng),sl=Math.sin(lng),cp=Math.cos(lat),sp=Math.sin(lat);
+    // Group only overlapping screen positions. Each marker checks nearby cells as the camera moves.
+    for(const r of markers){
+      const [vx,vy,vz]=vectors.get(r.id);
+      const forward=vx*cl+vy*sl,z=vz*sp+forward*cp;
+      if(z<=.06)continue;
+      const x=w/2+radius*(vy*cl-vx*sl),y=h/2-radius*(vz*cp-forward*sp);
+      if(x<0||y<0||x>w||y>h)continue;
+      const gx=Math.floor(x/gap),gy=Math.floor(y/gap);
+      let neighbor,nearest=gap*gap;
+      if(r.id!==selected){
+        for(let ix=gx-1;ix<=gx+1;ix++)for(let iy=gy-1;iy<=gy+1;iy++){
+          for(const g of grid.get(ix+','+iy)||[]){
+            const d=(g.x-x)**2+(g.y-y)**2;
+            if(d<nearest){nearest=d;neighbor=g;}
+          }
+        }
+      }
+      if(neighbor){neighbor.members.push(r);continue;}
+      const g={x,y,z,members:[r]};groups.push(g);
+      if(r.id!==selected){
+        const key=gx+','+gy;
+        if(!grid.has(key))grid.set(key,[]);
+        grid.get(key).push(g);
+      }
     }
     for(const g of groups)g.members.sort((a,b)=>priority.get(a.id)-priority.get(b.id));
     groups.sort((a,b)=>Number(b.members[0].id===selected)-Number(a.members[0].id===selected)||priority.get(a.members[0].id)-priority.get(b.members[0].id));
@@ -185,7 +211,7 @@ export function createSphere(holder, {resorts, labels, localPlaces, getSignal, o
     // Give a group one selectable count. Fall back to a round marker in tight spaces.
     if(labelsOn)for(const g of groups){
       if(g.members.length<2)continue;
-      const name=g.members.length+' resorts';
+      const name=view.zoom>=4?g.members[0].name+' +'+(g.members.length-1):g.members.length+' resorts';
       ctx.font='bold 12px Barlow,sans-serif';
       const width=Math.ceil(ctx.measureText(name).width)+18,height=26;
       const box={x:g.x-width/2,y:g.y-height/2,w:width,h:height};
@@ -314,7 +340,23 @@ export function createSphere(holder, {resorts, labels, localPlaces, getSignal, o
   }
   function pause(){active=false;cancelFlight();clearTimeout(settled);moving=false;}
   function resume(){active=true;resize();}
-  return {zoom,fly,orbit,pause,resume,resize,refresh:invalidate,select:id=>{selected=id;invalidate();},
+  function fit(items,minZoom=1){
+    if(!items.length)return;
+    let x=0,y=0,z=0;
+    for(const r of items){const v=vectors.get(r.id);x+=v[0];y+=v[1];z+=v[2];}
+    const lat=Math.atan2(z,Math.hypot(x,y)),lon=Math.atan2(y,x);
+    let ex=.005,ey=.005,behind=false;
+    for(const r of items){
+      const [vx,vy,vz]=vectors.get(r.id),forward=vx*Math.cos(lon)+vy*Math.sin(lon);
+      ex=Math.max(ex,Math.abs(vy*Math.cos(lon)-vx*Math.sin(lon)));
+      ey=Math.max(ey,Math.abs(vz*Math.cos(lat)-forward*Math.sin(lat)));
+      if(vz*Math.sin(lat)+forward*Math.cos(lat)<0)behind=true;
+    }
+    const base=Math.max(1,Math.min(w*.445,h*.423));
+    const zoom=behind?1:Math.min(w*.40/(ex*base),h*.35/(ey*base),160);
+    fly(lat/RAD,lon/RAD,clamp(Math.max(minZoom,zoom),.72,2048));
+  }
+  return {zoom,fly,fit,orbit,pause,resume,resize,refresh:invalidate,select:id=>{selected=id;invalidate();},
     setPlaces:items=>{markers=items;invalidate();},setLabels:visible=>{labelsOn=visible;invalidate();},
     home:()=>fly(startingView.lat,startingView.lon,startingView.zoom),get view(){return {...view};}};
 }

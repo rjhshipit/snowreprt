@@ -51,6 +51,7 @@ export function summarize(r, record) {
 }
 export function weatherUrl(batch) {
   const p = new URLSearchParams({latitude:batch.map(x=>x.lat).join(','),longitude:batch.map(x=>x.lon).join(','),elevation:batch.map(x=>x.elevation).join(','),hourly:'snowfall,temperature_2m,snow_depth,wind_speed_10m,rain,showers',past_hours:'24',forecast_hours:'25',timeformat:'unixtime',timezone:'GMT'});
+  if(batch.every(r=>!Number.isFinite(r.elevation)))p.delete('elevation');
   return 'https://api.open-meteo.com/v1/forecast?'+p;
 }
 export async function fetchBatch(batch) {

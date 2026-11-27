@@ -1,4 +1,5 @@
-import {createSphere,startingView} from './sphere.js';
+import {createSphere} from './sphere.js';
+import {fold,groundPhoto,prettyCount} from './directory.js';
 import {bindMapZoom} from './map-gestures.js';
 import {createTerrain} from './terrain-render.js';
 import {regions} from './weather.js';
@@ -7,7 +8,6 @@ import {createGlobeReport} from './globe-report.js';
 
 const $ = id => document.getElementById(id);
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const simplify = value => String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’'-]/g,' ');
 const featureKind = {resort:'Ski area',peak:'Summit',town:'Settlement'};
 const glyph = {resort:'mountain',peak:'piste',town:'city'};
 const regionView = {
@@ -21,17 +21,27 @@ function initialOrder(list) {
   return [...list].sort((a,b)=>(first.includes(a.id)?first.indexOf(a.id):99)-(first.includes(b.id)?first.indexOf(b.id):99));
 }
 
-export function makeMountainAtlas({resorts,places,labels,summary,format,art,openReport,onRoute}){
-  const available=initialOrder(resorts.filter(r=>places[r.id]?.some(p=>p.kind==='resort')).map(r=>{
-    const point=places[r.id].find(p=>p.kind==='resort');
-    return {...r,mapLat:point.lat,mapLon:point.lon};
-  }));
+export function makeMountainAtlas({resorts,places,labels,summary,format,art,openReport,reportLink,onRoute}){
+  const available=initialOrder(resorts.filter(r=>!r.unnamed).map(r=>{
+    const point=places[r.id]?.find(p=>p.kind==='resort');
+    return {...r,mapLat:point?.lat??r.mapLat??r.lat,mapLon:point?.lon??r.mapLon??r.lon,hasTerrain:!!point};
+  }).filter(r=>Number.isFinite(r.mapLat)&&Number.isFinite(r.mapLon)));
   const byId=new Map(available.map(r=>[r.id,r]));
+  const countries=new Set(available.flatMap(r=>r.countries));
   let mode='world',region='All regions',query='',bySnow=false,cluster=null,labelsOn=true,drawer=false;
   let active=null,feature=null,featureGroup='all',switchToken=0,shown=true,noticeTimer=0;
-  const report=createGlobeReport(summary,format);
-  const rows=available.flatMap(r=>places[r.id].map(p=>({r,p,search:simplify([p.name,p.mappedName,r.name,r.country,r.region,r.area].filter(Boolean).join(' '))})));
-  $('globe-region').innerHTML=regions.map(name=>'<option>'+name+'</option>').join('');
+  const pageSize=48;
+  let resultLimit=pageSize;
+  const report=createGlobeReport(summary,format,reportLink);
+  const rows=available.flatMap(r=>{
+    const points=places[r.id]||[{id:r.id,name:r.name,kind:'resort'}];
+    return points.map(p=>({r,p,search:fold([p.name,p.mappedName,r.searchText].filter(Boolean).join(' '))}));
+  });
+  const options=names=>names.map(name=>'<option>'+safe(name)+'</option>').join('');
+  $('globe-region').innerHTML='<optgroup label="Regions">'+options(regions)+'</optgroup><optgroup label="Countries">'+options([...countries].sort((a,b)=>a.localeCompare(b)))+'</optgroup>';
+  function inRegion(r){
+    return region==='All regions'||r.continent===region||r.countries.includes(region);
+  }
   const notice=(message,delay=0)=>{
     clearTimeout(noticeTimer);$('scene-notice').textContent=message;$('scene-notice').hidden=!message;
     if(delay)noticeTimer=setTimeout(()=>notice(''),delay);
@@ -41,8 +51,8 @@ export function makeMountainAtlas({resorts,places,labels,summary,format,art,open
     onPick:r=>selectResort(r.id),onClear:()=>{if(active)clearSelection();},
     onCluster:members=>{
       cluster=members;query='';$('place-query').value='';bySnow=false;
-      const first=members[0];const next=Math.min(8,sphere.view.zoom*2.4);
-      sphere.fly(first.mapLat,first.mapLon,next);renderDirectory();
+      resultLimit=pageSize;
+      sphere.fit(members,Math.min(2048,sphere.view.zoom*2.2));renderDirectory();
       if(matchMedia('(max-width:760px)').matches)setDrawer(true);
     },
     onChange:view=>{if(mode==='world')$('scene-coordinates').textContent=coords(view.lat,view.lon);},
@@ -71,34 +81,48 @@ export function makeMountainAtlas({resorts,places,labels,summary,format,art,open
     $('view-world').setAttribute('aria-pressed',String(world));$('view-terrain').setAttribute('aria-pressed',String(!world));
     $('scene-area').setAttribute('aria-label',world?'3D Snowglobe, use arrow keys to rotate and plus or minus to zoom':'3D mountain terrain, use arrow keys to orbit and plus or minus to zoom');
     $('map-hint-text').textContent=matchMedia('(pointer:coarse), (max-width:760px)').matches?'Drag to rotate · Pinch to zoom':(world?'Drag to rotate · Scroll or pinch to zoom':'Drag to orbit & tilt · Scroll or pinch to zoom');
-    $('mobile-scene-heading').innerHTML=world?'<h2>Snowglobe</h2><small>'+available.length+' featured resorts</small>':'<h2>'+safe(active?.name)+'</h2><small>'+safe(active?.country)+'</small>';
+    $('mobile-scene-heading').innerHTML=world?'<h2>Snowglobe</h2><small>'+prettyCount(available.length)+' mapped resorts</small>':'<h2>'+safe(active?.name)+'</h2><small>'+safe(active?.country)+'</small>';
     setDrawer(false);
   }
   function resortRow(r){
     const s=summary(r.id);
-    return '<button class="atlas-place" aria-pressed="'+(active?.id===r.id)+'" data-enter="'+safe(r.id)+'"><img src="'+art(r)+'" alt="" loading="lazy"><span class="place-name"><strong>'+safe(r.name)+'</strong><small>'+safe(r.country)+'</small></span><span class="place-snow">'+(Number.isFinite(s?.snow)?safe(format(s.snow,'snow')):'—')+'<i class="condition-dot '+(s?.signal||'neutral')+'"></i></span></button>';
+    const photo=r.hasTerrain?art(r):groundPhoto(r)?.src;
+    const image=photo?'<img src="'+safe(photo)+'" alt="" loading="lazy">':'<span class="feature-icon">'+icon('mountain')+'</span>';
+    return '<button class="atlas-place" aria-pressed="'+(active?.id===r.id)+'" data-enter="'+safe(r.id)+'">'+image+'<span class="place-name"><strong>'+safe(r.name)+'</strong><small>'+safe(r.country)+'</small></span><span class="place-snow">'+(Number.isFinite(s?.snow)?safe(format(s.snow,'snow')):'—')+'<i class="condition-dot '+(s?.signal||'neutral')+'"></i></span></button>';
   }
   function localResult({r,p}){
     if(p.kind==='resort')return resortRow(r);
     return '<button class="atlas-place" data-enter="'+safe(r.id)+'" data-feature="'+safe(p.id)+'"><span class="feature-icon">'+icon(glyph[p.kind])+'</span><span class="place-name"><strong>'+safe(p.name)+'</strong><small>'+featureKind[p.kind]+' · '+safe(r.name)+'</small></span></button>';
   }
   function renderDirectory(){
-    const q=simplify(query).trim(),group=cluster||available,allowed=new Set(group.filter(r=>region==='All regions'||r.region===region).map(r=>r.id));
-    let list=available.filter(r=>allowed.has(r.id));
-    let itemRows;
+    const q=fold(query),scope=available.filter(inRegion);
+    const list=cluster||scope;
+    let items=list;
+    let pins=scope;
     if(q){
-      const matches=rows.filter(x=>allowed.has(x.r.id)&&x.search.includes(q));
-      matches.sort((a,b)=>Number(simplify(b.p.name).startsWith(q))-Number(simplify(a.p.name).startsWith(q))||Number(b.p.kind==='resort')-Number(a.p.kind==='resort'));
-      const seen=new Set();itemRows=matches.filter(x=>{if(seen.has(x.p.id))return false;seen.add(x.p.id);return true;});
-      list=available.filter(r=>matches.some(x=>x.r.id===r.id));
-    }else if(bySnow)list.sort((a,b)=>(summary(b.id)?.current?summary(b.id).snow??-1:-1)-(summary(a.id)?.current?summary(a.id).snow??-1:-1));
-    const count=q?itemRows.length:list.length;
+      const allowed=new Set(list.map(r=>r.id)),terms=q.split(' ');
+      const matches=rows.filter(x=>allowed.has(x.r.id)&&terms.every(term=>x.search.includes(term)));
+      matches.sort((a,b)=>Number(fold(b.p.name).startsWith(q))-Number(fold(a.p.name).startsWith(q))||Number(b.p.kind==='resort')-Number(a.p.kind==='resort'));
+      const seen=new Set();
+      items=matches.filter(x=>{if(seen.has(x.p.id))return false;seen.add(x.p.id);return true;});
+      pins=[...new Set(matches.map(x=>x.r))];
+    }else if(bySnow){
+      const snow=r=>{const s=summary(r.id);return s?.current?s.snow??-1:-1;};
+      items=[...list].sort((a,b)=>snow(b)-snow(a));
+    }
+    const count=items.length;
+    const visible=items.slice(0,resultLimit);
+    if(!q&&active&&items.includes(active)&&!visible.includes(active))visible.unshift(active);
     $('places-heading').textContent=q?'Matching places':cluster?'Resorts in this area':bySnow?'Most fresh snow':'Resort directory';
-    $('places-count').textContent=count+' '+(q?'places':'resorts');
+    $('places-count').textContent=prettyCount(count)+' '+(q?'places':'resorts');
     $('snow-sort').setAttribute('aria-pressed',String(bySnow));$('snow-sort').disabled=Boolean(q);
     const clear=cluster?'<button class="clear-cluster" data-uncluster>Show all resorts</button>':'';
-    $('place-results').innerHTML=clear+(count?(q?itemRows.map(localResult):list.map(resortRow)).join(''):'<p class="atlas-empty">No matching places. Try a nearby resort or another region.</p>');
-    sphere.setPlaces(available.filter(r=>region==='All regions'||r.region===region));
+    const more=count>resultLimit?'<button class="clear-cluster" data-more-places>Show more results</button>':'';
+    $('place-results').innerHTML=clear+(count?visible.map(q?localResult:resortRow).join(''):'<p class="atlas-empty">No matching places. Try a nearby resort or another region.</p>')+more;
+    const terrainCandidate=active||scope.find(r=>r.hasTerrain);
+    $('view-terrain').disabled=!terrainCandidate?.hasTerrain;
+    $('view-terrain').title=terrainCandidate?.hasTerrain?'Explore local resort topography':'Detailed terrain is unavailable for this selection';
+    sphere.setPlaces(pins);
   }
   function showLeader(){
     const leader=available.filter(r=>{const s=summary(r.id);return s?.current && s.snow>0;}).sort((a,b)=>summary(b.id).snow-summary(a.id).snow)[0];
@@ -122,18 +146,19 @@ export function makeMountainAtlas({resorts,places,labels,summary,format,art,open
     $('scene-coordinates').textContent=coords(p.lat,p.lon,4);renderLocal();setFeatureRoute();setDrawer(false);
     notice(p.name+' · '+featureKind[p.kind],1800);
   }
+  function worldRoute(){return countries.has(region)?'#globe/country/'+encodeURIComponent(region):'#overview';}
   function clearSelection(){
     if(mode==='terrain'){world();return;}
     switchToken++;active=null;feature=null;report.select(null);sphere.select(null);
-    renderDirectory();onRoute('#overview');notice('');
+    renderDirectory();onRoute(worldRoute());notice('');
   }
   function selectResort(id,restore=false){
     const next=byId.get(id);if(!next)return;
     if(active?.id===id&&mode==='world'&&!restore){clearSelection();return;}
     switchToken++;
-    active=next;feature=places[id].find(p=>p.kind==='resort');
+    active=next;feature=places[id]?.find(p=>p.kind==='resort');
     query='';cluster=null;$('place-query').value='';
-    if(region!=='All regions'&&region!==next.region){region='All regions';$('globe-region').value=region;}
+    if(!inRegion(next)){region='All regions';$('globe-region').value=region;}
     if(mode==='terrain'){terrain.stop();mode='world';syncMode();sphere.resume();}
     report.select(next);sphere.select(id);renderDirectory();setDrawer(false);
     const selectedRow=$('place-results').querySelector('[aria-pressed="true"]');
@@ -145,7 +170,7 @@ export function makeMountainAtlas({resorts,places,labels,summary,format,art,open
     onRoute('#globe/'+escapeId(id));notice('');
   }
   function enterTerrain(id,featureId=null,direct=false){
-    const r=byId.get(id);if(!r)return;
+    const r=byId.get(id);if(!r?.hasTerrain)return;
     const list=places[id],p=list.find(x=>x.id===featureId)||list.find(x=>x.kind==='resort');
     if(mode==='terrain'&&active?.id===id){selectFeature(p);return;}
     const token=++switchToken;
@@ -166,23 +191,32 @@ export function makeMountainAtlas({resorts,places,labels,summary,format,art,open
     else if(active){selectResort(active.id,true);}else{renderDirectory();onRoute('#overview');}
   }
   function zoomBy(factor){if(mode==='world')sphere.zoom(factor);else terrain.zoom(factor);}
-  $('view-world').onclick=()=>world(mode==='world');$('view-terrain').onclick=()=>{const candidate=active||available.find(r=>region==='All regions'||r.region===region);if(mode==='world'&&candidate)enterTerrain(candidate.id);};
+  $('view-world').onclick=()=>world(mode==='world');$('view-terrain').onclick=()=>{const candidate=active||available.find(r=>r.hasTerrain&&inRegion(r));if(mode==='world'&&candidate)enterTerrain(candidate.id);};
   $('scene-in').onclick=()=>zoomBy(1.45);$('scene-out').onclick=()=>zoomBy(1/1.45);
   $('home-view').onclick=()=>{if(mode==='world')world();else{const point=places[active.id].find(p=>p.kind==='resort');selectFeature(point);terrain.reset();}};
   $('scene-labels').onclick=()=>{labelsOn=!labelsOn;$('scene-labels').setAttribute('aria-pressed',String(labelsOn));sphere.setLabels(labelsOn);terrain.setLabels?.(labelsOn);};
   $('mobile-directory').onclick=()=>{setDrawer(!drawer);if(drawer&&mode==='world')$('place-query').focus();};
-  $('place-query').addEventListener('input',e=>{query=e.target.value;cluster=null;renderDirectory();$('place-results').scrollTop=0;});
-  $('globe-region').onchange=e=>{
-    region=e.target.value;if(active&&region!=='All regions'&&active.region!==region)clearSelection();query='';cluster=null;$('place-query').value='';renderDirectory();
-    const v=regionView[region];if(v)sphere.fly(...v);else sphere.home();
-  };
+  $('place-query').addEventListener('input',e=>{query=e.target.value;cluster=null;resultLimit=pageSize;renderDirectory();$('place-results').scrollTop=0;});
+  function chooseRegion(name){
+    if(!countries.has(name)&&!regions.includes(name))return;
+    if(mode==='terrain')world(false);
+    region=name;$('globe-region').value=name;
+    if(active)clearSelection();
+    query='';cluster=null;resultLimit=pageSize;$('place-query').value='';
+    renderDirectory();$('place-results').scrollTop=0;
+    const v=regionView[region];
+    if(v)sphere.fly(...v);else if(countries.has(region))sphere.fit(available.filter(inRegion));else sphere.home();
+    onRoute(worldRoute());
+  }
+  $('globe-region').onchange=e=>chooseRegion(e.target.value);
   $('snow-sort').onclick=()=>{bySnow=!bySnow;renderDirectory();$('place-results').scrollTop=0;};
   $('overview').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-clear-resort'))clearSelection();
     else if(b.dataset.enter){if(b.dataset.feature)enterTerrain(b.dataset.enter,b.dataset.feature);else selectResort(b.dataset.enter);}
     else if(b.hasAttribute('data-world')){world(false);if(matchMedia('(max-width:760px)').matches)setDrawer(true);$('place-query').focus();}
-    else if(b.hasAttribute('data-uncluster')){cluster=null;renderDirectory();}
+    else if(b.hasAttribute('data-uncluster')){cluster=null;resultLimit=pageSize;renderDirectory();}
+    else if(b.hasAttribute('data-more-places')){resultLimit+=pageSize;renderDirectory();}
     else if(b.dataset.pick)selectFeature(places[active.id].find(p=>p.id===b.dataset.pick));
     else if(b.hasAttribute('data-atlas-report'))openReport(active.id);
   });
@@ -197,7 +231,7 @@ export function makeMountainAtlas({resorts,places,labels,summary,format,art,open
   new ResizeObserver(()=>{if(mode==='terrain')terrain.resize();}).observe($('scene-area'));
   syncMode();renderDirectory();showLeader();
   return {
-    enter:enterTerrain,select:id=>selectResort(id,true),clearSelection,world,
+    enter:enterTerrain,select:id=>selectResort(id,true),chooseRegion,clearSelection,world,
     page(open){shown=open;if(!open){switchToken++;notice('');sphere.pause();if(mode==='terrain')terrain.stop();}
       else if(mode==='world'){sphere.resume();}else{terrain.show(active,places[active.id],feature);}},
     refresh(){if(!shown)return;report.refresh();showLeader();renderDirectory();if(mode==='terrain')renderLocal();sphere.refresh();},

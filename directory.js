@@ -18,7 +18,7 @@ export function directoryRows(featured, dataset) {
     if (f) joined.add(f.id);
     const lesArcs = source.id === 'osm-relation-5994162';
     const r = {...source, id:f?.id || (lesArcs ? 'les-arcs' : source.id),
-      mappedId:source.id, name:domainName || f?.name || (lesArcs ? 'Les Arcs' : source.name),
+      mappedId:source.id, mapLat:source.lat, mapLon:source.lon, range:f?.range, name:domainName || f?.name || (lesArcs ? 'Les Arcs' : source.name),
       lat:lesArcs ? 45.572 : f?.lat ?? source.lat,
       lon:lesArcs ? 6.827 : f?.lon ?? source.lon,
       elevation:lesArcs ? 2415 : f?.elevation ?? (Number.isFinite(source.base) && Number.isFinite(source.summit)

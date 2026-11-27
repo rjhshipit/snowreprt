@@ -115,7 +115,7 @@ function showWatch(){
 }
 function showMethod(){
  const p=(sym,title,body)=>'<div class="method-row">'+icon(sym)+'<div><strong>'+title+'</strong>'+body+'</div></div>';
- const html='<div class="inner"><div class="strap index-strap">SNOWREPRT.COM / Method</div><h2 id="dlg-title">Map &amp; weather data</h2><h3>Terrain and mapped places</h3><p>The globe uses Natural Earth relief. Each local scene covers 36 × 36 km with elevation samples about 141 m apart. Heights are displayed at 1.4× vertical scale. Land colours show elevation and relief. Use the snow report for current snow.</p><p>Resort pins represent a mapped ski area or sector. SNOWREPRT.COM samples weather separately on the mountain. Select a summit or settlement for its published coordinates and original source.</p><p>Map data © OpenStreetMap contributors via OpenSkiData and SnowGuide. Place data from GeoNames and the Japan Meteorological Agency. Elevation from Mapzen Terrain Tiles.</p><div class="geography-links"><a href="./terrain/sources.html" target="_blank" rel="noopener">Terrain sources</a><a href="./geography/credits.json" target="_blank" rel="noopener">Place data credits</a><a href="./geography/places.json" target="_blank" rel="noopener">Mapped place dataset</a><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></div><h3>Snow reports</h3><p>The atlas compares 50 selected mountain destinations. Featured order is editorial. “Most fresh snow” ranks the current rolling 24-hour model totals, with the latest common reporting hour first.</p><h3>What triggers an alert?</h3>'+
+ const html='<div class="inner"><div class="strap index-strap">SNOWREPRT.COM / Method</div><h2 id="dlg-title">Map &amp; weather data</h2><h3>Terrain and mapped places</h3><p>The globe uses Natural Earth relief. Each local scene covers 36 × 36 km with elevation samples about 141 m apart. Heights are displayed at 1.4× vertical scale. Land colours show elevation and relief. Use the snow report for current snow.</p><p>Resort pins represent a mapped ski area or sector. SNOWREPRT.COM samples weather separately on the mountain. Select a summit or settlement for its published coordinates and original source.</p><p>Map data © OpenStreetMap contributors via OpenSkiData and SnowGuide. Place data from GeoNames and the Japan Meteorological Agency. Elevation from Mapzen Terrain Tiles.</p><div class="geography-links"><a href="./terrain/sources.html" target="_blank" rel="noopener">Terrain sources</a><a href="./geography/credits.json" target="_blank" rel="noopener">Place data credits</a><a href="./geography/places.json" target="_blank" rel="noopener">Mapped place dataset</a><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></div><h3>Snow reports</h3><p>The Snowglobe maps named ski areas from the resort directory. The 24-hour comparison covers 50 featured destinations. Featured order is editorial. “Most fresh snow” ranks the current rolling 24-hour model totals, with the latest common reporting hour first.</p><h3>What triggers an alert?</h3>'+
  p('snow','Powder alert','At least 10 cm of new snow in 24 hours, air at or below freezing, wind at or below 35 km/h and modelled natural depth of at least 25 cm.')+
  p('piste','Piste alert','Natural depth of at least 50 cm, air between −10°C and 0°C, wind up to 25 km/h, under 10 cm of fresh snow and no more than 1 mm of rain and showers in six hours. Check the operator’s report for grooming and open runs.')+
  p('warning','Condition warning','Modelled natural snow below 25 cm or air at 4°C or above at the sample point. Snowmaking can change piste cover. Warmth flags potential softening.')+
@@ -187,8 +187,8 @@ function routeFromPath(){
 function ensureAtlas(){
  if(atlas)return Promise.resolve(atlas);
  if(!atlasInputs)return Promise.resolve(null);
- if(!creatingAtlas)creatingAtlas=import('./mountain-atlas.js').then(({makeMountainAtlas})=>{
-  atlas=makeMountainAtlas({resorts,...atlasInputs,summary:id=>summaries[id],format:value,art,openReport,
+ if(!creatingAtlas)creatingAtlas=Promise.all([import('./mountain-atlas.js'),loadMapDirectory()]).then(([{makeMountainAtlas}])=>{
+  atlas=makeMountainAtlas({resorts:directory,reportLink:weekLink,...atlasInputs,summary:id=>summaries[id],format:value,art,openReport,
    onRoute:hash=>{if(location.hash!==hash)history.replaceState(null,'','/'+hash);}
   });atlas.page(document.body.dataset.page==='overview');return atlas;
  }).catch(()=>{creatingAtlas=null;$('#scene-notice').hidden=false;$('#scene-notice').textContent='The 3D atlas could not load.';return null;});
@@ -206,7 +206,13 @@ function alignHash(){
     return;
   }
   if(target.startsWith('resort/')){const id=target.slice(7);if(safeIds.has(id))openReport(id);return;}
-  if(target.startsWith('globe/')){const id=target.slice(6);if(safeIds.has(id)){closeDialog();showPage('overview');ensureAtlas().then(view=>view?.select(id));return;}}
+  if(target.startsWith('globe/country/')){
+    const name=target.slice('globe/country/'.length);
+    closeDialog();showPage('overview');
+    ensureAtlas().then(view=>{if(location.hash.slice(1)===target){try{view?.chooseRegion(decodeURIComponent(name));}catch{view?.world();}}});
+    return;
+  }
+  if(target.startsWith('globe/')){const id=target.slice(6);closeDialog();showPage('overview');ensureAtlas().then(view=>{if(location.hash.slice(1)===target)view?.select(id);});return;}
   if(target.startsWith('terrain/')){
     const parts=target.split('/');if(safeIds.has(parts[1])){openTerrain(parts[1],parts[2]);return;}
   }
@@ -268,12 +274,22 @@ function directoryFailure(){
  const el=document.body.dataset.page==='7-day'?$('#week-body'):$('#cards');
  el.innerHTML='<div class="empty"><p>The resort directory could not load.</p><button class="reset-button" onclick="location.reload()">Reload directory</button></div>';el.setAttribute('aria-busy','false');
 }
+let mapDataReady=null;
+function loadMapDirectory(){
+ if(mapDataReady)return mapDataReady;
+ mapDataReady=Promise.all([json('/directory/catalog.json'),json('/directory/resort-paths.json'),json('/directory/resort-duplicates.json')]).then(([dataset,paths,duplicates])=>{
+   resortPaths=paths;
+   directory=directoryRows(resorts,dataset).filter(r=>!duplicates[r.id]);
+   lookup=new Map(directory.map(r=>[r.id,r]));
+   dataCoverage=dataset.coverage;
+   return dataset;
+ }).catch(error=>{mapDataReady=null;throw error;});
+ return mapDataReady;
+}
 function ensureDirectory(){
  if(catalogueReady)return catalogueReady;
- catalogueReady=Promise.all([json('/directory/catalog.json'),json('/directory/weekly-snapshot.json').catch(()=>({})),json('/directory/global-photos.json').catch(()=>({})),json('/directory/guide-links.json').catch(()=>({})),json('/directory/resort-paths.json').catch(()=>({})),json('/directory/resort-duplicates.json').catch(()=>({}))]).then(([dataset,seed,extra,reading,paths,duplicates])=>{
-   resortPaths=paths;
-   setPhotoCredits({...extra,...primaryPhotos});directory=directoryRows(resorts,dataset).filter(r=>!duplicates[r.id]);lookup=new Map(directory.map(r=>[r.id,r]));
-   dataCoverage=dataset.coverage;
+ catalogueReady=Promise.all([loadMapDirectory(),json('/directory/weekly-snapshot.json').catch(()=>({})),json('/directory/global-photos.json').catch(()=>({})),json('/directory/guide-links.json').catch(()=>({}))]).then(([dataset,seed,extra,reading])=>{
+   setPhotoCredits({...extra,...primaryPhotos});
    const totalNamed=directory.filter(r=>!r.unnamed).length;
    $('#directory-count').textContent=prettyCount(totalNamed)+' named ski areas and destinations across '+dataCoverage.countriesAndTerritories+' countries and territories';
    const countries=[...new Set(directory.flatMap(r=>r.countries).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
