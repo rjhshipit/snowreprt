@@ -1,0 +1,512 @@
+{
+  "whistler": {
+    "src": "photos/whistler.webp",
+    "title": "Decker Mountain from Whistler ski area",
+    "source": "https://commons.wikimedia.org/wiki/File:Decker_Mountain_from_Whistler_ski_area.jpg",
+    "credit": "Thom Quine",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "width": 899,
+    "height": 760
+  },
+  "niseko": {
+    "src": "photos/niseko.webp",
+    "title": "Niseko Mt.Resort Grand Hirafu",
+    "source": "https://commons.wikimedia.org/wiki/File:Niseko_Mt.Resort_Grand_Hirafu.JPG",
+    "credit": "wakimasa",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Niseko_Mt.Resort_Grand_Hirafu.JPG#Licensing",
+    "width": 940,
+    "height": 705
+  },
+  "chamonix": {
+    "src": "photos/chamonix.webp",
+    "title": "Chamonix skiing",
+    "source": "https://commons.wikimedia.org/wiki/File:Chamonix_skiing.jpg",
+    "credit": "Daniel Simpson",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "width": 940,
+    "height": 626
+  },
+  "valle-nevado": {
+    "src": "photos/valle-nevado.webp",
+    "title": "Valle Nevado 2008",
+    "source": "https://commons.wikimedia.org/wiki/File:Valle_Nevado_2008.jpg",
+    "credit": "Lucasartes",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Valle_Nevado_2008.jpg#Licensing",
+    "width": 604,
+    "height": 447
+  },
+  "remarkables": {
+    "src": "photos/remarkables.webp",
+    "title": "New zealand remarkables",
+    "source": "https://commons.wikimedia.org/wiki/File:New_zealand_remarkables.jpg",
+    "credit": "Inas (Wikivoyage)",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:New_zealand_remarkables.jpg#Licensing",
+    "width": 940,
+    "height": 705
+  },
+  "afriski": {
+    "src": "photos/afriski.webp",
+    "title": "AfriSki",
+    "source": "https://commons.wikimedia.org/wiki/File:AfriSki.jpg",
+    "credit": "Jaco van Tonder (Jacovt)",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "width": 624,
+    "height": 416
+  },
+  "alta": {
+    "src": "photos/alta.webp",
+    "title": "Panoramic Alta",
+    "source": "https://commons.wikimedia.org/wiki/File:Panoramic_Alta.jpg",
+    "credit": "PalauanReich",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 282
+  },
+  "jackson-hole": {
+    "src": "photos/jackson-hole.webp",
+    "title": "Bridger-gondola-jackson-hole",
+    "source": "https://commons.wikimedia.org/wiki/File:Bridger-gondola-jackson-hole.jpg",
+    "credit": "Ams100272",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bridger-gondola-jackson-hole.jpg#Licensing",
+    "width": 940,
+    "height": 705
+  },
+  "revelstoke": {
+    "src": "photos/revelstoke.webp",
+    "title": "Revelstoke Mountain off piste",
+    "source": "https://commons.wikimedia.org/wiki/File:Revelstoke_Mountain_off_piste.jpg",
+    "credit": "Kevin Bernier from Calgary, Canada",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "width": 500,
+    "height": 750
+  },
+  "aspen": {
+    "src": "photos/aspen.webp",
+    "title": "Snowmass gondola and Ski area",
+    "source": "https://commons.wikimedia.org/wiki/File:Snowmass_gondola_and_Ski_area.jpg",
+    "credit": "Wolfgang Moroder",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 940,
+    "height": 541
+  },
+  "banff": {
+    "src": "photos/banff.webp",
+    "title": "Lake Louise 2018-03 ski",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_Louise_2018-03_ski.jpg",
+    "credit": "Pierre5018",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 348
+  },
+  "mammoth": {
+    "src": "photos/mammoth.webp",
+    "title": "Mammoth Mountain Ski Area",
+    "source": "https://commons.wikimedia.org/wiki/File:Mammoth_Mountain_Ski_Area.jpg",
+    "credit": "Plane777",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Mammoth_Mountain_Ski_Area.jpg#Licensing",
+    "width": 940,
+    "height": 627
+  },
+  "palisades": {
+    "src": "photos/palisades.webp",
+    "title": "Palisades Tahoe ski area",
+    "source": "https://commons.wikimedia.org/wiki/File:Palisades_Tahoe_ski_area.jpg",
+    "credit": "John M",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 940,
+    "height": 290
+  },
+  "vail": {
+    "src": "photos/vail.webp",
+    "title": "Mountains of Vail Colorado",
+    "source": "https://commons.wikimedia.org/wiki/File:Mountains_of_Vail_Colorado.jpg",
+    "credit": "Ort2233",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "width": 940,
+    "height": 713
+  },
+  "big-sky": {
+    "src": "photos/big-sky.webp",
+    "title": "Big Sky resort",
+    "source": "https://commons.wikimedia.org/wiki/File:Big_Sky_resort.jpg",
+    "credit": "Jim from Lexington, KY, USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 940,
+    "height": 627
+  },
+  "tremblant": {
+    "src": "photos/tremblant.webp",
+    "title": "Tremblant view from ski trails",
+    "source": "https://commons.wikimedia.org/wiki/File:Tremblant_view_from_ski_trails.JPG",
+    "credit": "Steven W. Smith",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 564,
+    "height": 640
+  },
+  "fernie": {
+    "src": "photos/fernie.webp",
+    "title": "Fernie alpine resort February 2024 White pass quad",
+    "source": "https://commons.wikimedia.org/wiki/File:Fernie_alpine_resort_February_2024_White_pass_quad.jpg",
+    "credit": "FJ48",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 500,
+    "height": 664
+  },
+  "zermatt": {
+    "src": "photos/zermatt.webp",
+    "title": "Winter in Zermatt",
+    "source": "https://commons.wikimedia.org/wiki/File:Winter_in_Zermatt.jpg",
+    "credit": "Jean Schmitt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 500,
+    "height": 749
+  },
+  "verbier": {
+    "src": "photos/verbier.webp",
+    "title": "Ski Slopes of Verbier",
+    "source": "https://commons.wikimedia.org/wiki/File:Ski_Slopes_of_Verbier.jpg",
+    "credit": "Realleok",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 705
+  },
+  "andermatt": {
+    "src": "photos/andermatt.webp",
+    "title": "Andermatt Winter",
+    "source": "https://commons.wikimedia.org/wiki/File:Andermatt_Winter.jpg",
+    "credit": "Roland Zumbühl / Picswiss",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 591,
+    "height": 400
+  },
+  "davos": {
+    "src": "photos/davos.webp",
+    "title": "Parsenn",
+    "source": "https://commons.wikimedia.org/wiki/File:Parsenn.jpg",
+    "credit": "MadGeographer",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 940,
+    "height": 593
+  },
+  "engelberg": {
+    "src": "photos/engelberg.webp",
+    "title": "Engelberg in winter with clouds",
+    "source": "https://commons.wikimedia.org/wiki/File:Engelberg_in_winter_with_clouds.jpg",
+    "credit": "Gestumblindi",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "width": 940,
+    "height": 627
+  },
+  "grindelwald": {
+    "src": "photos/grindelwald.webp",
+    "title": "Winter in Grindelwald",
+    "source": "https://commons.wikimedia.org/wiki/File:Winter_in_Grindelwald.jpg",
+    "credit": "Robert Campbell KOR",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "width": 940,
+    "height": 705
+  },
+  "stanton": {
+    "src": "photos/stanton.webp",
+    "title": "A StAnton SkipisteA",
+    "source": "https://commons.wikimedia.org/wiki/File:A_StAnton_SkipisteA.jpg",
+    "credit": "Bbb (Wikivoyage)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 500,
+    "height": 667
+  },
+  "kitzbuehel": {
+    "src": "photos/kitzbuehel.webp",
+    "title": "Winter snow in Kitzbühel",
+    "source": "https://commons.wikimedia.org/wiki/File:Winter_snow_in_Kitzb%C3%BChel.jpg",
+    "credit": "Valerii Tkachenko",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "width": 940,
+    "height": 627
+  },
+  "valdisere": {
+    "src": "photos/valdisere.webp",
+    "title": "Val d'Isere ski",
+    "source": "https://commons.wikimedia.org/wiki/File:Val_d%27Isere_ski.jpg",
+    "credit": "Tsams29149",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 428,
+    "height": 760
+  },
+  "valthorens": {
+    "src": "photos/valthorens.webp",
+    "title": "Val Thorens village et Funitel en hiver (février 2024)",
+    "source": "https://commons.wikimedia.org/wiki/File:Val_Thorens_village_et_Funitel_en_hiver_(f%C3%A9vrier_2024).JPG",
+    "credit": "Florian Pépellin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 705
+  },
+  "cortina": {
+    "src": "photos/cortina.webp",
+    "title": "Cortina d'Ampezzo - Comune di Cortina d'Ampezzo - 2023-09-27 15-35-37 011",
+    "source": "https://commons.wikimedia.org/wiki/File:Cortina_d%27Ampezzo_-_Comune_di_Cortina_d%27Ampezzo_-_2023-09-27_15-35-37_011.jpg",
+    "credit": "Acquario51",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 239
+  },
+  "valgardena": {
+    "src": "photos/valgardena.webp",
+    "title": "Val Gardena - Gröden winter",
+    "source": "https://commons.wikimedia.org/wiki/File:Val_Gardena_-_Gr%C3%B6den_winter.jpg",
+    "credit": "Wolfgang Moroder",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 940,
+    "height": 625
+  },
+  "are": {
+    "src": "photos/are.webp",
+    "title": "Åre clouds above slope",
+    "source": "https://commons.wikimedia.org/wiki/File:%C3%85re_clouds_above_slope.jpg",
+    "credit": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 705
+  },
+  "trysil": {
+    "src": "photos/trysil.webp",
+    "title": "Trysil, Norges største skisted",
+    "source": "https://commons.wikimedia.org/wiki/File:Trysil,_Norges_st%C3%B8rste_skisted.jpg",
+    "credit": "Ola Matsson / Trysil",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "width": 940,
+    "height": 432
+  },
+  "baqueira": {
+    "src": "photos/baqueira.webp",
+    "title": "VISTA BAQUEIRA 1500",
+    "source": "https://commons.wikimedia.org/wiki/File:VISTA_BAQUEIRA_1500.jpg",
+    "credit": "Eldelcarro",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:VISTA_BAQUEIRA_1500.jpg#Licensing",
+    "width": 940,
+    "height": 705
+  },
+  "grandvalira": {
+    "src": "photos/grandvalira.webp",
+    "title": "Grandvalira ski resort, Andorra7",
+    "source": "https://commons.wikimedia.org/wiki/File:Grandvalira_ski_resort,_Andorra7.jpg",
+    "credit": "Christof Damian (cdamian) from Barcelona, Spain",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 940,
+    "height": 705
+  },
+  "hakuba": {
+    "src": "photos/hakuba.webp",
+    "title": "Hakuba Happo-one Winter Resort",
+    "source": "https://commons.wikimedia.org/wiki/File:Hakuba_Happo-one_Winter_Resort.JPG",
+    "credit": "Ski Mania",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Hakuba_Happo-one_Winter_Resort.JPG#Licensing",
+    "width": 940,
+    "height": 705
+  },
+  "furano": {
+    "src": "photos/furano.webp",
+    "title": "Furano ski",
+    "source": "https://commons.wikimedia.org/wiki/File:Furano_ski.jpg",
+    "credit": "E-190",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 640,
+    "height": 480
+  },
+  "rusutsu": {
+    "src": "photos/rusutsu.webp",
+    "title": "Rusutsu WestMt(200703)",
+    "source": "https://commons.wikimedia.org/wiki/File:Rusutsu_WestMt(200703).jpg",
+    "credit": "E-190",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 640,
+    "height": 426
+  },
+  "shiga": {
+    "src": "photos/shiga.webp",
+    "title": "Shiga-kogen Ski-resort",
+    "source": "https://commons.wikimedia.org/wiki/File:Shiga-kogen_Ski-resort.jpg",
+    "credit": "MaedaAkihiko",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 627
+  },
+  "gulmarg": {
+    "src": "photos/gulmarg.webp",
+    "title": "Snow at Gulmarg, Kashmir",
+    "source": "https://commons.wikimedia.org/wiki/File:Snow_at_Gulmarg,_Kashmir.jpg",
+    "credit": "Ask6626",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 705
+  },
+  "shymbulak": {
+    "src": "photos/shymbulak.webp",
+    "title": "View of Almaty from Shymbulak",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_Almaty_from_Shymbulak.jpg",
+    "credit": "Ken and Nyetta",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "width": 940,
+    "height": 625
+  },
+  "yongpyong": {
+    "src": "photos/yongpyong.webp",
+    "title": "Ski slopes of YongPyong Resort, 2013-03-10",
+    "source": "https://commons.wikimedia.org/wiki/File:Ski_slopes_of_YongPyong_Resort,_2013-03-10.jpg",
+    "credit": "Kalatpadai",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 940,
+    "height": 295
+  },
+  "portillo": {
+    "src": "photos/portillo.webp",
+    "title": "Hotel Portillo",
+    "source": "https://commons.wikimedia.org/wiki/File:Hotel_Portillo.jpg",
+    "credit": "Carlos yo",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 940,
+    "height": 705
+  },
+  "catedral": {
+    "src": "photos/catedral.webp",
+    "title": "Ski Catedral",
+    "source": "https://commons.wikimedia.org/wiki/File:Ski_Catedral.jpg",
+    "credit": "Eduardo Jorge Báncora",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 705
+  },
+  "laslenas": {
+    "src": "photos/laslenas.webp",
+    "title": "Las Leñas Mendoza Argentina by Andre Charland",
+    "source": "https://commons.wikimedia.org/wiki/File:Las_Le%C3%B1as_Mendoza_Argentina_by_Andre_Charland.jpg",
+    "credit": "Andre Charland from Canada",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "width": 940,
+    "height": 705
+  },
+  "chapelco": {
+    "src": "photos/chapelco.webp",
+    "title": "Cerro Chapelco Paisaje",
+    "source": "https://commons.wikimedia.org/wiki/File:Cerro_Chapelco_Paisaje.jpg",
+    "credit": "Chapelco",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 628
+  },
+  "cardrona": {
+    "src": "photos/cardrona.webp",
+    "title": "Cardrona01 gobeirne",
+    "source": "https://commons.wikimedia.org/wiki/File:Cardrona01_gobeirne.jpg",
+    "credit": "Greg O’Beirne",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 500,
+    "height": 667
+  },
+  "mthutt": {
+    "src": "photos/mthutt.webp",
+    "title": "Mt Hutt",
+    "source": "https://commons.wikimedia.org/wiki/File:Mt_Hutt.jpg",
+    "credit": "Wainscotting at English Wikipedia",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Mt_Hutt.jpg#Licensing",
+    "width": 940,
+    "height": 683
+  },
+  "perisher": {
+    "src": "photos/perisher.webp",
+    "title": "Perisher Front Valley",
+    "source": "https://commons.wikimedia.org/wiki/File:Perisher_Front_Valley.JPG",
+    "credit": "Moonlight Mile",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Perisher_Front_Valley.JPG#Licensing",
+    "width": 940,
+    "height": 705
+  },
+  "thredbo": {
+    "src": "photos/thredbo.webp",
+    "title": "Thredbo ski resort",
+    "source": "https://commons.wikimedia.org/wiki/File:Thredbo_ski_resort.jpg",
+    "credit": "Enoch Lau",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 940,
+    "height": 686
+  },
+  "hotham": {
+    "src": "photos/hotham.webp",
+    "title": "View over the valley - Mount Hotham",
+    "source": "https://commons.wikimedia.org/wiki/File:View_over_the_valley_-_Mount_Hotham.jpg",
+    "credit": "Jonti Hansen",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "width": 940,
+    "height": 630
+  },
+  "oukaimeden": {
+    "src": "photos/oukaimeden.webp",
+    "title": "Oukaimeden",
+    "source": "https://commons.wikimedia.org/wiki/File:Oukaimeden.jpg",
+    "credit": "simon_music",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 940,
+    "height": 705
+  },
+  "les-arcs": {
+    "src": "photos/les-arcs.webp",
+    "title": "Les Arcs côté Arc 1950-2000 en hiver (mars 2023)",
+    "source": "https://commons.wikimedia.org/wiki/File:Les_Arcs_c%C3%B4t%C3%A9_Arc_1950-2000_en_hiver_(mars_2023).JPG",
+    "credit": "Florian Pépellin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 940,
+    "height": 705
+  }
+}

@@ -1,0 +1,69 @@
+/* Identical navigation on the atlas, forecasts and editorial pages. */
+.mast .mast-inner{display:flex;align-items:center;justify-content:flex-start;gap:clamp(16px,3vw,54px);width:calc(100% - 48px);height:65px;max-width:none;padding:0;flex-wrap:nowrap}
+.mast .main-nav,.editorial .mast .main-nav{margin:0;order:0;width:auto;gap:4px;height:auto;flex-wrap:nowrap;overflow:visible}
+.mast .main-nav a{display:inline-flex;align-items:center;white-space:nowrap;gap:6px;padding:0 11px}
+.mast .tools{margin-left:auto}.mast .watch-tool{text-decoration:none;display:inline-flex;align-items:center}
+@media(min-width:761px) and (max-width:1100px){.mast .mast-inner{gap:14px;width:calc(100% - 24px)}.mast .main-nav{gap:2px}.mast .main-nav a{padding-inline:7px}.mast .watch-tool>span{display:none}.mast .tools{gap:6px}}
+@media(max-width:760px){
+ .mast .mast-inner{width:calc(100% - 24px);display:grid;grid-template-columns:1fr auto;gap:0;height:auto;padding-top:7px}
+ .mast .brand{font-size:24px;gap:5px;justify-self:start}.mast .brand img{display:block;width:28px;height:25px}
+ .mast .tools{grid-column:2;grid-row:1;display:flex;gap:9px}.mast .watch-tool>span{display:inline}.mast .watch-tool b{display:inline}
+ .mast .unit-button span,.mast .unit-button span:not(.active),.mast .unit-button .unit-sep{display:inline}
+ .mast .main-nav,.editorial .mast .main-nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:0;padding:3px 0;width:100%;overflow-x:auto}
+ .mast .main-nav a{font-size:14px;height:34px;padding:0 6px;gap:3px}.mast .main-nav a i{display:none}
+ .atlas-desk{height:calc(100svh - 106px)}
+}
+@media(max-width:365px){.mast .mast-inner{width:calc(100% - 12px)}.mast .main-nav a{padding-inline:3px;font-size:13px}}
+/* Seven-day standings */
+#week-league{margin-top:26px}.league-head{display:flex;gap:24px;align-items:end;justify-content:space-between}
+.league-head h2{font:700 clamp(29px,3vw,42px)/1.05 var(--display);letter-spacing:-.02em;margin:0 0 7px}
+.league-head p,.league-note,.league-status,.league-foot a{color:#4c6777}
+.league-head p{margin:0;line-height:1.45}.league-head label{display:grid;gap:3px;font-size:13px;font-weight:600}
+.league-head select{min-width:150px;padding:7px 12px;border:1px solid #a6bac4;border-radius:5px;background:white}
+.league-note,.league-status,.league-foot{font-size:14px}.league-note{margin:17px 0 8px}
+.league-overflow,.fc-panel{border:1px solid #c9d7dd;border-radius:8px;overflow:auto;background:#fff}
+.league-table,.fc-table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.league-table th,.league-table td{padding:9px 8px}.league-table td.league-day,.league-table th.league-day{text-align:center}
+.league-table thead,.fc-table thead{background:#eaf1f4;color:#355669;font-size:14px}
+.league-table tbody tr+tr,.fc-table tbody tr+tr{border-top:1px solid #e0e7eb}
+.league-table tbody tr:focus-within,.league-table tbody tr:hover,.fc-table tbody tr:hover{background:#f6fafb}
+.league-table td:first-child,.league-table th:first-child{padding-left:15px}
+.league-rank{width:48px;font:600 16px var(--mono);color:#536d7b}
+.league-table th[scope=row] a{color:#132e42;font-size:17px;text-decoration:none}.league-table th[scope=row] a:hover{text-decoration:underline}
+.league-table th[scope=row] small{display:block;color:#587180;font-size:13px;font-weight:500}
+.league-total{min-width:98px}.league-total strong,.fc-snow b{color:#165b88}.league-total strong{font:700 20px var(--body)}
+.league-total small{font-size:13px}.league-total>span{display:block;width:min(100%,72px);height:3px;background:#e0eaf0;margin-top:4px;border-radius:2px}
+.league-total i{display:block;height:100%;background:#4696be;border-radius:2px}.league-day span{display:inline-block;min-width:38px;border-radius:4px;padding:3px 4px;font-size:14px}
+.league-day [data-depth="0"]{color:#647c89}.league-day [data-depth="1"]{background:#eaf4f8;color:#245b79}.league-day [data-depth="2"]{background:#d2eaf5;color:#164d6e}.league-day [data-depth="3"]{background:#22668a;color:white}
+.league-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0}.league-foot button,.fc-action{background:#fff;border:1px solid #a4bac6;border-radius:5px;padding:8px 14px;font-weight:600;color:#164969}
+.league-foot button:hover,.fc-action:hover{background:#e9f3f7}.league-status:empty{display:none}
+/* The temperature interval for every day uses the same seven-day scale. */
+.fc-table th,.fc-table td{padding:14px 12px}.fc-table thead th{white-space:nowrap}.fc-table td{font-size:15px}
+.fc-table b,.fc-table strong{font-weight:650}.fc-day{width:9%}.fc-day small,.fc-condition small,.fc-wind small{display:block;color:#506d7c;font-size:13px;font-weight:500}
+.fc-condition>div,.fc-temp>div{display:flex;align-items:center;gap:9px}.fc-condition>div>span{font-size:24px;line-height:1.1}
+.fc-temp{width:24%;min-width:145px}.fc-temp b,.fc-temp>div>span:first-child{min-width:32px;white-space:nowrap}
+.fc-track{display:block;position:relative;flex:1;height:7px;min-width:25px;background:#e3ebef;border-radius:8px;overflow:hidden}
+.fc-track i{position:absolute;height:100%;min-width:3px;background:linear-gradient(90deg,#66bed6,#397fa5);border-radius:8px}
+.fc-mobile-label{display:none}.fc-wind,.fc-level,.fc-snow{white-space:nowrap}
+.hour-panel{border:1px solid #c9d7dd;border-radius:8px;background:white;padding:22px clamp(16px,3vw,36px)}
+.hour-current{display:flex;align-items:center;gap:clamp(16px,5vw,80px)}
+.hour-current small{display:block;color:#48677a;font-size:14px}.hour-current b{font-size:19px}.hour-clock strong{font:700 36px/1.1 var(--display)}
+.hour-weather{display:flex;align-items:center;gap:8px}.hour-weather>span{font-size:32px;line-height:1}.hour-weather b{font:700 29px var(--display)}
+.hour-controls{display:flex;align-items:start;gap:16px;margin-top:21px}.hour-controls>div{flex:1;min-width:0}
+.hour-controls input{accent-color:#206689;width:100%;height:24px;margin:0;cursor:pointer}.hour-controls button{border:1px solid #a6bac5;border-radius:5px;font-size:20px;width:34px;height:32px;line-height:1}
+.hour-controls button:disabled{opacity:.35}.hour-ticks{display:flex;justify-content:space-between;font:500 12px var(--mono);color:#4a6676}.hour-note{margin:8px 0}
+@media(max-width:850px){.league-table{min-width:740px}.fc-table th,.fc-table td{padding:11px 8px}}
+@media(max-width:650px){
+ .league-head{align-items:start;gap:12px;flex-direction:column}.league-head label{display:flex;align-items:center;gap:8px}
+ .league-table{min-width:660px}.league-table td,.league-table th{padding:7px 5px}.league-table td:first-child,.league-table th:first-child{padding-left:7px}.league-table th[scope=row]{min-width:116px}
+ .league-note{font-size:13px}.league-rank{width:34px}.league-total{min-width:78px}
+ .league-overflow{background:white}.fc-panel{overflow:hidden}.fc-table,.fc-table tbody{display:block}
+ .fc-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .fc-table tr{display:grid;grid-template-columns:minmax(52px,.65fr) minmax(0,1.55fr) minmax(78px,0.95fr);grid-template-areas:"day condition snow" "temp temp temp" "wind level level";padding:11px 12px;gap:5px 8px;align-items:center}
+ .fc-table td,.fc-table th{min-width:0;width:auto;padding:0}.fc-day{grid-area:day}.fc-condition{grid-area:condition}.fc-condition>div{gap:5px}.fc-condition>div>span{font-size:22px}
+ .fc-snow{grid-area:snow;justify-self:end}.fc-snow:before{content:"Snow ";font-size:12px;color:#526d7b}
+ .fc-temp{grid-area:temp}.fc-temp>div{gap:8px}.fc-temp b{text-align:right}
+ .fc-wind{grid-area:wind;grid-column:1/3}.fc-wind small{display:inline}.fc-level{grid-area:level;justify-self:end}
+ .fc-mobile-label{display:inline}.fc-table .fc-wind,.fc-table .fc-level{font-size:12px;color:#466474}
+ .hour-current{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hour-controls{gap:8px}.hour-ticks{font-size:11px}
+}

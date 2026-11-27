@@ -1,0 +1,24 @@
+{
+  "coordinateSystem": "WGS84 latitude and longitude, decimal degrees",
+  "compiled": "2026-11-24",
+  "resortLocations": {
+    "description": "Representative mapped ski-area points from OpenSkiData, via the 2026-11-02 SnowGuide release. A resort may span several mountains, sectors or localities. The mappedName field identifies the actual ski area or sector represented. The separate forecast sampling point remains in resorts.json.",
+    "attribution": "OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors, Skimap.org, Who’s On First, © Mapterhorn; distributed by SnowGuide.",
+    "dataset": "https://snowguide.com/data",
+    "licence": "Open Database Licence 1.0",
+    "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "derivedDatabase": "./places.json"
+  },
+  "peaksAndSettlements": {
+    "description": "Curated named mountain/peak and populated-place entries from GeoNames country files. Original published point coordinates are retained; precision varies by original survey. Settlement includes towns, villages, suburbs and small inhabited localities. The elevationM field, when present, is the gazetteer elevation at the mapped summit.",
+    "attribution": "GeoNames and its data contributors",
+    "dataset": "https://download.geonames.org/export/dump/",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "additionalLandmarks": {
+    "Niseko Annupuri and Iwaonupuri": "Japan Meteorological Agency, National Catalogue of the Active Volcanoes in Japan (Niseko). Published degrees/minutes/seconds converted to decimal degrees.",
+    "jmaSource": "https://www.data.jma.go.jp/vois/data/filing/souran_eng/volcanoes/017_niseko.pdf",
+    "Apharwat": "© OpenStreetMap contributors, mapped natural=peak, node/513142992. ODbL 1.0."
+  }
+}
