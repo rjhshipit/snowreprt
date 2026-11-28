@@ -1,3 +1,4 @@
+import './analytics.js';
 import {fillIcons} from './icons.js';
 
 export function readImperial() {
