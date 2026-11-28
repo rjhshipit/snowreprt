@@ -11,7 +11,7 @@ const n=v=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:1}).format(v);
 function relevant(){return rows.filter(r=>!country.value||r.country===country.value);}
 function current(r,m){
   if(m==='incoming'){const x=r.incoming;return Number.isFinite(x?.snow72hCm)&&Math.abs(Date.parse(x.start)-Date.now())<=6*hour&&Date.parse(x.end)-Date.parse(x.start)===72*hour;}
-  const x=r.observed,end=Date.parse(x?.periodEnd);return Number.isFinite(x?.snow24hCm)&&end<=Date.now()&&Date.now()-end<=36*hour;
+  const x=r.observed,end=Date.parse(x?.periodEnd);return Number.isFinite(x?.snow24hCm)&&end<=Date.now()&&Date.now()-end<=(x.source==='Japan Meteorological Agency'?3:36)*hour;
 }
 function render(){
   const incoming=mode==='incoming', field=incoming?'snow72hCm':'snow24hCm';
@@ -20,7 +20,7 @@ function render(){
   list.sort((a,b)=>b[mode][field]-a[mode][field]||a.name.localeCompare(b.name));
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.mode)));
   const window=incoming&&list.length?' Forecast window '+stamp(list[0].incoming.start)+' – '+stamp(list[0].incoming.end)+'.':'';
-  status.textContent=(busy?'Updating sources… ':'')+n(list.length)+(incoming?' forecast points with a common 72-hour window.':' resorts with a 24-hour station report ending in the last 36 hours.')+window;
+  status.textContent=(busy?'Updating sources… ':'')+n(list.length)+(incoming?' forecast points with a common 72-hour window.':' resorts with dated 24-hour snowfall reports inside their source freshness window.')+window;
   if(!list.length){host.innerHTML='<p class="wx-empty">'+(busy?'Checking for current data.':'No comparable reports for this selection. Individual resort pages offer live forecasts.')+'</p>';return;}
   const body=list.map(r=>{
     const o=r[mode];
