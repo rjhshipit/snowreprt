@@ -1,3 +1,4 @@
+import {reportEvent} from './analytics.js';
 import {directoryRows,escapeHtml as esc,fold,matches,prettyCount,groundPhoto,photoTag,photoCaption,setPhotoCredits,installImageFallback} from './directory.js';
 import {createWeek} from './week.js';
 import {regions, UTC_HOUR, summarize, season, inSeason, fetchBatch, weatherUrl} from './weather.js';
@@ -89,7 +90,10 @@ function refreshView(){
 function clearFilters(){pageIndex=0;country='';includeUnnamed=false;$('#include-unnamed').checked=false;$('#directory-country').value='';state.region=regions[0];state.q='';state.alert='';state.limit=6;state.sort='featured';$('#sort').value='featured';$('#query').value='';renderCards();}
 function toggleSave(id){
   if(!lookup.has(id)&&!safeIds.has(id))return;
-  if(state.watch.has(id))state.watch.delete(id);else state.watch.add(id);
+  if(state.watch.has(id))state.watch.delete(id);else {
+    state.watch.add(id);
+    reportEvent('save_resort',{resort_id:id});
+  }
   save('sr-watch',[...state.watch]);$('#watch-count').textContent=state.watch.size;renderCards();
   if(panel==='watch')showWatch();
   else if(panel===id)renderReport(id,false);

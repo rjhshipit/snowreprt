@@ -4,6 +4,8 @@ import { weeklyEndpoint, unpackWeek, datesForWeek } from './week.js';
 import { escapeHtml as esc, externalUrl } from './directory.js';
 import { getStationObservation } from './observations.js';
 
+import {observationHtml, operationsHtml} from './pilot-report.js';
+
 const config = JSON.parse(document.getElementById('wx-point').textContent);
 const values = document.getElementById('wx-values');
 const status = document.getElementById('wx-status');
@@ -26,6 +28,10 @@ function show(x,kind){
 }
 const stamp = (s,zone='UTC') => new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:zone,timeZoneName:'short'});
 function render(){
+  if (config.pilot) {
+    document.getElementById('wx-observation').innerHTML=observationHtml(config,imperial);
+    document.getElementById('wx-operations').innerHTML=operationsHtml(config);
+  }
   const d=forecast?.daily, zone=forecast?.timezone;
   let days;
   try{days=zone && datesForWeek(zone);}catch{}
@@ -36,7 +42,7 @@ function render(){
     return;
   }
   values.innerHTML=dailyTable(d,days,{imperial,today:days[0]});
-  status.textContent='Model forecast · '+(Number.isFinite(forecast.elevation)?show(forecast.elevation,'level')+(imperial?' ft':' m')+' · ':'')+'Retrieved '+stamp(forecast.fetchedAt,zone)+' · '+zone.replaceAll('_',' ')+'.';
+  status.textContent=(Date.now()-Date.parse(forecast.fetchedAt)>86400000?'Archived model forecast · ':'Model forecast · ')+(Number.isFinite(forecast.elevation)?show(forecast.elevation,'level')+(imperial?' ft':' m')+' · ':'')+'Retrieved '+stamp(forecast.fetchedAt,zone)+' · '+zone.replaceAll('_',' ')+'.';
 }
 async function refresh(){
   if(pending)return;
@@ -60,6 +66,7 @@ getStationObservation(config.id).then(o=>{
   const old=config.observation;
   const reference = r=>Math.max(...[r?.periodEnd,r?.depthTime].map(x=>Date.parse(x)||0));
   if(reference(o)<reference(old))return;
+  if(config.pilot){ config.observation=o; render(); return; }
   let html='';
   if(Number.isFinite(o.snow24hCm)&&o.periodEnd)html+='<p><b>'+numbers.format(o.snow24hCm)+' cm</b> reported snowfall in 24 hours to '+esc(stamp(o.periodEnd))+'.</p>';
   if(Number.isFinite(o.snowDepthCm)&&o.depthTime)html+='<p><b>'+numbers.format(o.snowDepthCm)+' cm</b> measured depth at '+esc(stamp(o.depthTime))+'.</p>';

@@ -9,11 +9,11 @@ function render() {
   const now=Date.now();
   const current=entries.filter(({observation:o})=>{
     const age=now-Date.parse(o.periodEnd);
-    return Number.isFinite(o.snow24hCm) && age>=0 && age<=36*3600000;
+    return Number.isFinite(o.snow24hCm) && age>=0 && age<=(o.source==='Japan Meteorological Agency'?3:36)*3600000;
   }).sort((a,b)=>b.observation.snow24hCm-a.observation.snow24hCm);
   host.innerHTML=current.slice(0,4).map(({path,name,observation:o})=>
     '<a href="'+esc(path)+'"><small>'+esc(o.station||o.source)+'</small><b>'+esc(name)+'</b><strong>'+number.format(o.snow24hCm)+' cm</strong><span>24h to '+esc(date.format(new Date(o.periodEnd)))+' UTC</span></a>'
-  ).join('') || '<p>No station has reported a 24-hour total within the past 36 hours.</p>';
+  ).join('') || '<p>No comparable recent station totals are available.</p>';
 }
 render();
 Promise.all(entries.map(async r=>{
