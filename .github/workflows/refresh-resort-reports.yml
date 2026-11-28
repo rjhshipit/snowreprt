@@ -1,5 +1,11 @@
 name: Refresh resort reports
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-resort-reports.yml'
+      - 'scripts/refresh-pilot.mjs'
+      - 'scripts/pilot-feeds.py'
   workflow_dispatch:
   schedule:
     - cron: '23 */4 * * *'
@@ -32,7 +38,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- resorts powder/index.html snow-reports/colorado/open-resorts/index.html
+          git add -- index.html resorts powder/index.html snow-reports/colorado/open-resorts/index.html
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

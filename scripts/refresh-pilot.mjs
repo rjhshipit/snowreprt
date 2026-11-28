@@ -92,6 +92,23 @@ if(!offline){
     .replace(/(<div id="pow-list">).*?(<\/div><noscript>).*?(<\/noscript>)/s,(_,a,b,c)=>a+ranking(fresh,false)+b+'<h3>Incoming snowfall</h3>'+ranking(comparable,true)+c);
   writeFileSync(powder,html);
 
+  const home=new URL('index.html',root);
+  const homeData=/(<script type="application\/json" id="home-observations">)(.*?)(<\/script>)/s;
+  let homepage=readFileSync(home,'utf8');
+  const entries=JSON.parse(homepage.match(homeData)[2]);
+  for(const row of rows){
+    if(!row.observed || !Number.isFinite(row.observed.snow24hCm))continue;
+    const existing=entries.find(x=>x.id===row.id);
+    if(existing){
+      if(newest(row.observed)>=newest(existing.observation)) existing.observation=row.observed;
+    }else entries.push({id:row.id,name:row.name,path:row.path,observation:row.observed});
+  }
+  const cards=fresh.slice(0,4).map(row=>'<a href="'+esc(row.path)+'"><small>'+esc(row.observed.station)+'</small><b>'+esc(row.name)+'</b><strong>'+
+    esc(Number(row.observed.snow24hCm.toFixed(2)))+' cm</strong><span>24h to '+esc(row.observed.periodEnd)+'</span></a>').join('');
+  homepage=homepage.replace(homeData,(_,a,b,c)=>a+JSON.stringify(entries).replaceAll('<','\\u003c')+c)
+    .replace(/(<div class="wx-home-readings">).*?(<\/div><script type="application\/json" id="home-observations")/s,(_,a,b)=>a+(cards||'<p>No comparable recent station totals are available.</p>')+b);
+  writeFileSync(home,homepage);
+
   const colorado=new URL('snow-reports/colorado/open-resorts/index.html',root);
   const board=readFileSync(colorado,'utf8');
   const ids=['vail','skimap-510','osm-way-531000583','osm-way-530521512','skimap-497'];

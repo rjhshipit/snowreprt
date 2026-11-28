@@ -27,7 +27,7 @@ export function observationHtml(r, imperial=false, now=Date.now()) {
   const older=t=>now-Date.parse(t)>maxAge?' · archived reading':'';
   const snow=usable(o.snow24hCm,o.periodEnd,now), depth=usable(o.snowDepthCm,o.depthTime,now);
   let html='';
-  if(snow) html+='<p>'+amt(o.snow24hCm)+' in the 24 hours to '+when(o.periodEnd,zone)+older(o.periodEnd)+'.</p>';
+  if(snow) html+='<p>'+amt(o.snow24hCm)+' of snowfall in the 24 hours to '+when(o.periodEnd,zone)+older(o.periodEnd)+'.</p>';
   if(depth) html+='<p>'+amt(o.snowDepthCm)+' measured snow depth · '+when(o.depthTime,zone)+older(o.depthTime)+'.</p>';
   if(snow||depth) html+='<p class="wx-meta">'+esc(o.station||r.name)+(Number.isFinite(o.elevationM)?' · '+amount(o.elevationM,'level',imperial)+height:'')+' · '+link(o.sourceUrl,o.source||'Observation source')+'</p>';
   else html+='<p>A verified station reading is unavailable for this report.</p>';
