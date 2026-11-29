@@ -24,4 +24,5 @@ dialog{position:fixed;padding:0;border:1px solid #a8b7bd;border-radius:12px;widt
   background: url('/snowreprt-wordmark-white.svg') left center / contain no-repeat;
 }
 .site-footer a.brand { width: min(240px, 100%); }
-.mast a.brand > *, .site-footer a.brand > * { display: none; }
+.mast a.brand > img, .mast a.brand > span,
+.site-footer a.brand > img, .site-footer a.brand > span { display: none; }
