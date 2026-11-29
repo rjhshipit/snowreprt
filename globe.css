@@ -172,3 +172,10 @@ body:not([data-page=overview]) .report-pages{min-height:calc(100svh - 182px);pad
  .scene-toolbar .scene-labels span{display:inline}
 }
 @media(max-width:490px){.scene-toolbar .scene-labels span{display:none}}
+
+@media (max-width: 760px) {
+  .atlas-sidebar { order: 0; border-top: 0; border-bottom: 1px solid #304654; }
+  .scene-toolbar { order: 2; border-bottom: 0; border-top: 1px solid #314a58; }
+  .mobile-directory i:last-child { transform: none; }
+  .drawer-open .mobile-directory i:last-child { transform: rotate(180deg); }
+}
