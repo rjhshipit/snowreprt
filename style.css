@@ -15,3 +15,13 @@ dialog{position:fixed;padding:0;border:1px solid #a8b7bd;border-radius:12px;widt
 @media(max-width:760px){.alert-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0}.hero-copy{max-width:100%}}
 @media(max-width:490px){.hero h1{font-size:clamp(55px,16.2vw,72px)}.hero:before{background:linear-gradient(90deg,#102940e6 0%,#16364ea8 57%,#13365139 100%)}.hero-copy{padding:24px 18px 19px}.alert-content strong{min-height:2.1em}.alert-content small{font-size:12px}.hero-strap{letter-spacing:1.2px}}
 @media(max-width:370px){.watch-tool>span{display:none}.hero-actions{gap:6px}.action{padding-inline:10px}.hero-leader{margin-inline:12px}.leader-button{gap:4px}.section-line .data-clock{font-size:10px}.alert-section .page-heading{font-size:24px}}
+
+/* Shared horizontal wordmark in the masthead and sitemap footer. */
+.mast a.brand, .site-footer a.brand {
+  width: clamp(136px, 18vw, 220px);
+  aspect-ratio: 707 / 70;
+  min-height: 44px;
+  background: url('/snowreprt-wordmark-white.svg') left center / contain no-repeat;
+}
+.site-footer a.brand { width: min(240px, 100%); }
+.mast a.brand > *, .site-footer a.brand > * { display: none; }
