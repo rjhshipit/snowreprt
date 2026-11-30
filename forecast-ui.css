@@ -67,3 +67,16 @@
  .fc-mobile-label{display:inline}.fc-table .fc-wind,.fc-table .fc-level{font-size:12px;color:#466474}
  .hour-current{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hour-controls{gap:8px}.hour-ticks{font-size:11px}
 }
+
+/* Forecast-first resort layout. */
+.wx-main:has(> #forecast) { display:grid; grid-template-columns:minmax(0,1fr); }
+.wx-main:has(> #forecast) > .wx-hero, .wx-main:has(> #forecast) > .wx-hero > div:first-child { display:contents; }
+.wx-main:has(> #forecast) > .guide-crumb { order:-4; }
+.wx-main:has(> #forecast) .wx-hero .wx-place { order:-3; }
+.wx-main:has(> #forecast) .wx-hero h1 { order:-2; }
+.wx-main > #forecast { order:-1; margin:8px 0 24px; }
+.wx-main:has(> #forecast) .wx-photo { width:min(100%,700px); }
+@media(max-width:760px){
+ .wx-main:has(> #forecast) .guide-crumb { margin-block:8px; }
+ .wx-main:has(> #forecast) .wx-hero h1 { font-size:clamp(32px,8vw,44px); margin:6px 0; }
+}
