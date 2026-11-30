@@ -96,7 +96,7 @@ export function createSphere(holder, {resorts, labels, localPlaces, getSignal, o
   const overlay=document.createElement('canvas');
   overlay.className='sphere-overlay';overlay.setAttribute('aria-hidden','true');
   holder.append(overlay);const ctx=overlay.getContext('2d');
-  let engine=null,filename='./globe/earth.webp',w=0,h=0,radius=0,dpr=1,active=true;
+  let engine=null,w=0,h=0,radius=0,dpr=1,active=true;
   let view={...startingView}, markers=resorts,selected=null,rAF=0,settled=0,flight=0,moving=false,labelsOn=true;
   const hits=[];
   const relief=createGlobeRelief(resorts.filter(r=>r.hasTerrain),invalidate);
@@ -133,16 +133,41 @@ export function createSphere(holder, {resorts, labels, localPlaces, getSignal, o
     button.style.transform='translate('+Math.round(box.x)+'px,'+Math.round(box.y)+'px)';
     button.style.width=box.w+'px';button.style.height=box.h+'px';
   }
-  const image=new Image();
-  image.onload=()=>{
-    try{engine=makeGPU(image);}catch{engine=null;}
-    if(!engine)engine=makeCPU(image);
-    engine.canvas.className='earth-surface';holder.prepend(engine.canvas);
-    engine.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();engine.canvas.remove();engine=makeCPU(image);engine.canvas.className='earth-surface';holder.prepend(engine.canvas);invalidate();});
-    onReady?.();invalidate();
-  };
-  image.onerror=()=>onReady?.('The globe texture could not load. Reload or choose a resort from the directory.');
-  image.src=filename;
+  async function loadEarth() {
+    for (const file of ['earth-preview.webp', 'earth.webp']) {
+      try {
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = reject;
+          image.src = new URL('./globe/' + file, import.meta.url).href;
+        });
+        let next;
+        try { next = makeGPU(image); } catch { /* Use the canvas renderer. */ }
+        next ||= makeCPU(image);
+        next.canvas.className = 'earth-surface';
+        const previous = engine;
+        engine = next;
+        holder.prepend(next.canvas);
+        previous?.canvas.remove();
+        next.canvas.addEventListener('webglcontextlost', event => {
+          event.preventDefault();
+          if (engine !== next) return;
+          const fallback = makeCPU(image);
+          fallback.canvas.className = 'earth-surface';
+          next.canvas.replaceWith(fallback.canvas);
+          engine = fallback;
+          invalidate();
+        });
+        if (!previous) onReady?.();
+        invalidate();
+      } catch {
+        // Keep the working preview if the detailed texture is unavailable.
+      }
+    }
+    if (!engine) onReady?.('The globe texture could not load. Reload or choose a resort from the directory.');
+  }
+  loadEarth();
   const project=(lat,lon)=>{
     const dl=wrap(lon-view.lon)*RAD,p=lat*RAD,c=Math.cos(p),s=Math.sin(p),sp=Math.sin(view.lat*RAD),cp=Math.cos(view.lat*RAD);
     const east=c*Math.sin(dl),north=s*cp-c*Math.cos(dl)*sp,z=s*sp+c*Math.cos(dl)*cp;
