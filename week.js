@@ -60,7 +60,7 @@ export function createWeek({rows,lookup,navigate,permalink,seed,reading,format,u
       '<div class="photo-credit">'+photoCaption(r)+'</div></div>'+
       '<div class="week-table-head"><div><h2>Daily forecast</h2><p>'+esc(weekRange)+'</p></div>'+(record?'<span>'+icon('clock')+'Retrieved '+esc(fetched)+'<small>'+esc(zone.replaceAll('_',' '))+'</small></span>':'')+'</div>'+
       (message?'<p class="week-message" role="status">'+esc(message)+(pending?'':' <button type="button" data-week-retry>Retry forecast</button>')+'</p>':'')+
-      (hasData?dailyTable(d,dates,{imperial:units('snow')==='in',today:dates[0]})+
+      (hasData?dailyTable(d,dates.filter(date=>d.time.includes(date)),{imperial:units('snow')==='in',today:dates[0]})+
       '<p class="week-note">Snowfall is the amount of new snow forecast for each local calendar day. Freezing level is the daily mean altitude of 0°C air. A dash means the value is unavailable.</p>':'')+
       '<div class="week-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a>'+
       (externalUrl(r.official)?'<a href="'+externalUrl(r.official)+'" target="_blank" rel="noopener">Resort website</a>':'')+
@@ -75,9 +75,9 @@ export function createWeek({rows,lookup,navigate,permalink,seed,reading,format,u
     const r=current,ctrl=new AbortController();pending=ctrl;lastChecked=Date.now();
     const timer=setTimeout(()=>ctrl.abort(),14000);
     const usable=record && record.daily.time.includes(localToday(record.timezone));
-    message=usable?'':'Fetching the seven-day forecast…';draw();
+    message=usable?'Checking live forecast…':'Fetching the seven-day forecast…';draw();
     try{
-      const response=await fetch(weeklyEndpoint(r),{signal:ctrl.signal});
+      const response=await fetch(weeklyEndpoint(r),{cache:'no-store',signal:ctrl.signal});
       if(!response.ok)throw Error('Weather feed unavailable');
       const data=unpackWeek(await response.json());
       if(pending!==ctrl)return;
@@ -124,11 +124,15 @@ export function createWeek({rows,lookup,navigate,permalink,seed,reading,format,u
     }
     if(current?.id===next.id && Date.now()-lastChecked<hour && (pending || (record && record.daily.time[0]===localToday(record.timezone)))){draw();return;}
     current=next;record=cached(next.id);input.value='';dismiss();
-    if(record && Date.now()-Date.parse(record.fetchedAt)<hour && record.daily.time[0]===localToday(record.timezone)){
-      pending?.abort();pending=null;lastChecked=Date.parse(record.fetchedAt);message='';draw();
-    }else refresh();
+    refresh();
   }
-  const checkDay=()=>{if(!document.hidden && current && document.body.dataset.page==='7-day' && (Date.now()-lastChecked>=hour || (record && !pending && record.daily.time[0]!==localToday(record.timezone) && Date.now()-lastChecked>=60000)))refresh();};
-  setInterval(checkDay,60000);document.addEventListener('visibilitychange',checkDay);
+  function checkDay(){
+    if(document.hidden || !current || pending || league.hidden===false || !body.getClientRects().length)return;
+    const rolled=record && record.daily.time[0]!==localToday(record.timezone);
+    if(Date.now()-lastChecked >= (message || rolled ? 60000 : 900000))refresh();
+  }
+  setInterval(checkDay,60000);
+  document.addEventListener('visibilitychange',checkDay);
+  window.addEventListener('online',()=>{if(current && !pending && body.getClientRects().length)refresh();});
   return {enter,draw};
 }
