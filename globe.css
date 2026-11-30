@@ -179,3 +179,8 @@ body:not([data-page=overview]) .report-pages{min-height:calc(100svh - 182px);pad
   .mobile-directory i:last-child { transform: none; }
   .drawer-open .mobile-directory i:last-child { transform: rotate(180deg); }
 }
+
+/* Prevent iPhone focus zoom when opening the resort finder. */
+@media (max-width: 760px), (pointer: coarse) {
+  .atlas-search input { font-size: 16px; }
+}
