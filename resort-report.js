@@ -15,6 +15,8 @@ const store = 'sr-week-' + config.id;
 let forecast = config.seed;
 let imperial = false;
 let pending = false;
+let failed = false;
+let lastAttempt = 0;
 try {
   imperial = JSON.parse(localStorage.getItem('sr-imperial')) === true;
   const saved = JSON.parse(localStorage.getItem(store));
@@ -35,32 +37,44 @@ function render(){
   const d=forecast?.daily, zone=forecast?.timezone;
   let days;
   try{days=zone && datesForWeek(zone);}catch{}
-  const indices=days?.map(t=>d.time.indexOf(t))||[];
-  if (!indices.some(i=>i>=0)) {
+  const covered=days?.filter(date=>d?.time.includes(date))||[];
+  const notice=pending?' Checking live forecast…':failed?' Live update delayed. Retrying automatically.':'';
+  const coverage=covered.length && covered.length<7?' Saved coverage through '+covered.at(-1)+'.':'';
+  if (!covered.length) {
     values.innerHTML='<div class="wx-empty">'+(pending?'Retrieving this week’s forecast…':'No current seven-day forecast available.')+'</div>';
     status.textContent=forecast?.fetchedAt ? 'Last saved forecast retrieved '+stamp(forecast.fetchedAt)+'.' : 'Forecasts use the mapped mountain location.';
+    status.textContent+=notice;
     return;
   }
-  values.innerHTML=dailyTable(d,days,{imperial,today:days[0]});
-  status.textContent=(Date.now()-Date.parse(forecast.fetchedAt)>86400000?'Archived model forecast · ':'Model forecast · ')+(Number.isFinite(forecast.elevation)?show(forecast.elevation,'level')+(imperial?' ft':' m')+' · ':'')+'Retrieved '+stamp(forecast.fetchedAt,zone)+' · '+zone.replaceAll('_',' ')+'.';
+  values.innerHTML=dailyTable(d,covered,{imperial,today:days[0]});
+  status.textContent=(Date.now()-Date.parse(forecast.fetchedAt)>86400000?'Archived model forecast · ':'Model forecast · ')+(Number.isFinite(forecast.elevation)?show(forecast.elevation,'level')+(imperial?' ft':' m')+' · ':'')+'Retrieved '+stamp(forecast.fetchedAt,zone)+' · '+zone.replaceAll('_',' ')+'.'+coverage+notice;
 }
 async function refresh(){
   if(pending)return;
-  pending=true;retry.disabled=true;render();
+  lastAttempt=Date.now();pending=true;retry.disabled=true;render();
   try {
-    const res=await fetch(weeklyEndpoint(config),{signal:AbortSignal.timeout(14000)});
+    const res=await fetch(weeklyEndpoint(config),{cache:"no-store",signal:AbortSignal.timeout(14000)});
     if(!res.ok)throw Error();
     forecast=unpackWeek(await res.json());
     try{localStorage.setItem(store,JSON.stringify(forecast));}catch{}
-    pending=false;render();
+    failed=false;
   }catch{
-    pending=false;render();status.textContent+=' Live weather is unavailable. Use Refresh forecast to try again.';
-  }finally{retry.disabled=false;}
+    failed=true;
+  }finally{pending=false;retry.disabled=false;render();}
 }
 const hourly=setupHourly(config,()=>imperial);
 window.addEventListener('snowreport-units',e=>{imperial=e.detail;render();hourly.render();});
 retry.hidden=false;retry.onclick=refresh;render();
-if (!forecast || Date.now()-Date.parse(forecast.fetchedAt)>3600000 || forecast.daily.time[0]!==datesForWeek(forecast.timezone)[0]) refresh();
+refresh();
+function checkLive() {
+  if (document.hidden || pending) return;
+  const rolled = forecast && forecast.daily.time[0] !== datesForWeek(forecast.timezone)[0];
+  if (Date.now()-lastAttempt >= (failed || rolled ? 60000 : 900000)) refresh();
+}
+setInterval(checkLive,60000);
+document.addEventListener('visibilitychange',checkLive);
+window.addEventListener('online',refresh);
+
 getStationObservation(config.id).then(o=>{
   if(!o)return;
   const old=config.observation;
