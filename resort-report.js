@@ -47,9 +47,16 @@ function selectView(enabled){
 dailyButton.onclick=()=>selectView(false);
 detailButton.onclick=()=>selectView(true);
 
-function mountainGrid(raw){
+function localBlock(zone, now){
+  const hour=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(now);
+  return Math.floor(Number(hour)/6);
+}
+function mountainGrid(raw,now=Date.now()){
   const h=raw.hourly;
-  const dates=datesForWeek(raw.timezone);
+  const dates=datesForWeek(raw.timezone,now);
+  const first=localBlock(raw.timezone,now);
+  const labels=['Overnight','Morning','Afternoon','Evening'];
+  const ranges=['00:00–06:00','06:00–12:00','12:00–18:00','18:00–00:00'];
   const slots=dates.flatMap(date=>[0,6,12,18].map(start=>{
     const indices=[];
     h.time.forEach((time,i)=>{
@@ -61,25 +68,27 @@ function mountainGrid(raw){
       return data.length && data.every(Number.isFinite)?reduce(...data):null;
     }
     const sum=(...a)=>a.reduce((v,x)=>v+x,0);
-    return {snow:metric('snowfall',sum,true),rain:metric('rain',sum,true),
+    return {start,snow:metric('snowfall',sum,true),rain:metric('rain',sum,true),
       low:metric('temperature_2m',Math.min),high:metric('temperature_2m',Math.max),
       wind:metric('wind_speed_10m',Math.max),level:metric('freezing_level_height',Math.min),
       code:metric('weather_code',Math.max)};
-  }));
-  const headings=dates.map(date=>'<th colspan="4" scope="colgroup">'+new Date(date+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+'</th>').join('');
+  })).slice(first);
+  const times=slots.map(({start},i)=>'<th scope="col"'+(start===0?' class="day-start"':'')+
+    (i===0?' aria-current="time">Now · ':'>')+labels[start/6]+'<small>'+ranges[start/6]+'</small></th>').join('');
+  const headings=dates.map((date,i)=>'<th colspan="'+(i===0?4-first:4)+'" scope="colgroup">'+new Date(date+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+'</th>').join('');
   function row(title,cell){
-    return '<tr><th scope="row">'+title+'</th>'+slots.map(s=>'<td>'+cell(s)+'</td>').join('')+'</tr>';
+    return '<tr><th scope="row">'+title+'</th>'+slots.map(s=>'<td'+(s.start===0?' class="day-start"':'')+'>'+cell(s)+'</td>').join('')+'</tr>';
   }
   const snow=imperial?'in':'cm',temp=imperial?'°F':'°C';
   return '<div class="snow-grid" tabindex="0" role="region" aria-label="Seven days in six-hour periods"><table><thead><tr><th>Local time</th>'+headings+'</tr><tr><th>Hours</th>'+
-    '<th>00–06</th><th>06–12</th><th>12–18</th><th>18–24</th>'.repeat(7)+'</tr></thead><tbody>'+
+    times+'</tr></thead><tbody>'+
     row('Weather',s=>'<span>'+conditionGlyph(s.code)+'</span><small>'+weatherCondition(s.code)+'</small>')+
     row('Snow · '+snow,s=>'<b style="display:block;padding:9px 0;border-radius:4px;background:'+(s.snow>=5?'#125da6;color:white':s.snow>0?'#c6e6ff':'#eef4f7')+'">'+amount(s.snow,'snow',imperial)+'</b>')+
     row('Rain · '+(imperial?'in':'mm'),s=>s.rain==null?'—':numbers.format(imperial?s.rain/25.4:s.rain))+
     row('High · '+temp,s=>show(s.high,'temp'))+row('Low · '+temp,s=>show(s.low,'temp'))+
     row('Max wind · '+(imperial?'mph':'km/h'),s=>show(s.wind,'wind'))+
     row('Freeze min · '+(imperial?'ft':'m'),s=>amount(s.level,'level',imperial))+
-    '</tbody></table></div><small>Scroll across for all seven days. Times are local to the resort. Snow and rain are six-hour totals.</small>';
+    '</tbody></table></div><small>Scroll across for all seven days. Times are local to the resort. Snow and rain totals cover each full period, including hours already passed.</small>';
 }
 let detailPending=false,detailFailed=false;
 async function refreshDetail(){
@@ -101,6 +110,7 @@ async function refreshDetail(){
   finally{detailPending=false;if(detailed)render();}
 }
 function checkDetail(){
+  if(detailed && !document.hidden && periods && localBlock(periods.raw.timezone,Date.now())!==localBlock(periods.raw.timezone,periods.fetched))render();
   if(detailed&&!document.hidden&&(detailFailed||!periods||Date.now()-periods.fetched>=900000))refreshDetail();
 }
 setInterval(checkDetail,60000);
