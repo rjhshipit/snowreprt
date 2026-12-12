@@ -1,4 +1,4 @@
-import {dailyTable} from './weather-rows.js';
+import {dailyTable, amount, weatherCondition, conditionGlyph} from './weather-rows.js';
 import {setupHourly} from './resort-hourly.js';
 import { weeklyEndpoint, unpackWeek, datesForWeek } from './week.js';
 import { escapeHtml as esc, externalUrl } from './directory.js';
@@ -29,10 +29,95 @@ function show(x,kind){
   return numbers.format(imperial ? ({snow:x/2.54, temp:x*9/5+32, wind:x*.621371, level:x*3.28084})[kind] : x);
 }
 const stamp = (s,zone='UTC') => new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:zone,timeZoneName:'short'});
+const switcher=document.createElement('div');
+switcher.className='sr-switch';
+switcher.setAttribute('role','group');
+switcher.setAttribute('aria-label','Seven-day forecast view');
+switcher.innerHTML='<button type="button" aria-pressed="true">Daily</button><button type="button" aria-pressed="false">Detailed</button>';
+values.before(switcher);
+const [dailyButton,detailButton]=switcher.children;
+let detailed=false, periods=null;
+function selectView(enabled){
+  detailed=enabled;
+  dailyButton.setAttribute('aria-pressed',String(!enabled));
+  detailButton.setAttribute('aria-pressed',String(enabled));
+  if(enabled && (!periods || Date.now()-periods.fetched>=900000))refreshDetail();
+  render();
+}
+dailyButton.onclick=()=>selectView(false);
+detailButton.onclick=()=>selectView(true);
+
+function mountainGrid(raw){
+  const h=raw.hourly;
+  const dates=datesForWeek(raw.timezone);
+  const slots=dates.flatMap(date=>[0,6,12,18].map(start=>{
+    const indices=[];
+    h.time.forEach((time,i)=>{
+      const hour=Number(time.slice(11,13));
+      if(time.startsWith(date) && hour>=start && hour<start+6)indices.push(i);
+    });
+    function metric(key,reduce,accumulation=false){
+      const data=indices.map(i=>h[key]?.[i+(accumulation?1:0)]);
+      return data.length && data.every(Number.isFinite)?reduce(...data):null;
+    }
+    const sum=(...a)=>a.reduce((v,x)=>v+x,0);
+    return {snow:metric('snowfall',sum,true),rain:metric('rain',sum,true),
+      low:metric('temperature_2m',Math.min),high:metric('temperature_2m',Math.max),
+      wind:metric('wind_speed_10m',Math.max),level:metric('freezing_level_height',Math.min),
+      code:metric('weather_code',Math.max)};
+  }));
+  const headings=dates.map(date=>'<th colspan="4" scope="colgroup">'+new Date(date+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+'</th>').join('');
+  function row(title,cell){
+    return '<tr><th scope="row">'+title+'</th>'+slots.map(s=>'<td>'+cell(s)+'</td>').join('')+'</tr>';
+  }
+  const snow=imperial?'in':'cm',temp=imperial?'°F':'°C';
+  return '<div class="snow-grid" tabindex="0" role="region" aria-label="Seven days in six-hour periods"><table><thead><tr><th>Local time</th>'+headings+'</tr><tr><th>Hours</th>'+
+    '<th>00–06</th><th>06–12</th><th>12–18</th><th>18–24</th>'.repeat(7)+'</tr></thead><tbody>'+
+    row('Weather',s=>'<span>'+conditionGlyph(s.code)+'</span><small>'+weatherCondition(s.code)+'</small>')+
+    row('Snow · '+snow,s=>'<b style="display:block;padding:9px 0;border-radius:4px;background:'+(s.snow>=5?'#125da6;color:white':s.snow>0?'#c6e6ff':'#eef4f7')+'">'+amount(s.snow,'snow',imperial)+'</b>')+
+    row('Rain · '+(imperial?'in':'mm'),s=>s.rain==null?'—':numbers.format(imperial?s.rain/25.4:s.rain))+
+    row('High · '+temp,s=>show(s.high,'temp'))+row('Low · '+temp,s=>show(s.low,'temp'))+
+    row('Max wind · '+(imperial?'mph':'km/h'),s=>show(s.wind,'wind'))+
+    row('Freeze min · '+(imperial?'ft':'m'),s=>amount(s.level,'level',imperial))+
+    '</tbody></table></div><small>Scroll across for all seven days. Times are local to the resort. Snow and rain are six-hour totals.</small>';
+}
+let detailPending=false,detailFailed=false;
+async function refreshDetail(){
+  if(detailPending)return;
+  detailPending=true;
+  render();
+  try{
+    const url=new URL(weeklyEndpoint(config));
+    url.searchParams.delete('daily');
+    url.searchParams.set('forecast_days','8');
+    url.searchParams.set('hourly','snowfall,temperature_2m,wind_speed_10m,weather_code,freezing_level_height,rain');
+    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(14000)});
+    if(!response.ok)throw Error();
+    const raw=await response.json();
+    if(raw.hourly_units?.snowfall!=='cm'||!raw.hourly?.time?.includes(datesForWeek(raw.timezone)[6]+'T18:00'))throw Error();
+    periods={raw,fetched:Date.now()};
+    detailFailed=false;
+  }catch{ detailFailed=true; }
+  finally{detailPending=false;if(detailed)render();}
+}
+function checkDetail(){
+  if(detailed&&!document.hidden&&(detailFailed||!periods||Date.now()-periods.fetched>=900000))refreshDetail();
+}
+setInterval(checkDetail,60000);
+document.addEventListener('visibilitychange',checkDetail);
+window.addEventListener('online',checkDetail);
+
 function render(){
   if (config.pilot) {
     document.getElementById('wx-observation').innerHTML=observationHtml(config,imperial);
     document.getElementById('wx-operations').innerHTML=operationsHtml(config);
+  }
+  if(detailed){
+    const scroll=values.querySelector('.snow-grid')?.scrollLeft||0;
+    values.innerHTML=periods?mountainGrid(periods.raw):'<div class="wx-empty">'+(detailPending?'Loading mountain forecast…':'Could not load detailed weather. Try Refresh forecast or select Daily.')+'</div>';
+    if(periods)values.querySelector('.snow-grid').scrollLeft=scroll;
+    status.textContent=(periods?'Model forecast · '+show(periods.raw.elevation,'level')+(imperial?' ft':' m')+' · Retrieved '+stamp(periods.fetched,periods.raw.timezone):'')+(detailFailed?' Update delayed. Retrying automatically.':'');
+    return;
   }
   const d=forecast?.daily, zone=forecast?.timezone;
   let days;
@@ -64,7 +149,7 @@ async function refresh(){
 }
 const hourly=setupHourly(config,()=>imperial);
 window.addEventListener('snowreport-units',e=>{imperial=e.detail;render();hourly.render();});
-retry.hidden=false;retry.onclick=refresh;render();
+retry.hidden=false;retry.onclick=()=>detailed?refreshDetail():refresh();render();
 refresh();
 function checkLive() {
   if (document.hidden || pending) return;
