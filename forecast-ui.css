@@ -71,10 +71,11 @@
 /* Forecast-first resort layout. */
 .wx-main:has(> #forecast) { display:grid; grid-template-columns:minmax(0,1fr); }
 .wx-main:has(> #forecast) > .wx-hero, .wx-main:has(> #forecast) > .wx-hero > div:first-child { display:contents; }
-.wx-main:has(> #forecast) > .guide-crumb { order:-4; }
-.wx-main:has(> #forecast) .wx-hero .wx-place { order:-3; }
-.wx-main:has(> #forecast) .wx-hero h1 { order:-2; }
-.wx-main > #forecast { order:-1; margin:8px 0 24px; }
+.wx-main:has(> #forecast) > .guide-crumb { order:-5; }
+.wx-main:has(> #forecast) .wx-hero .wx-place { order:-4; }
+.wx-main:has(> #forecast) .wx-hero h1 { order:-3; }
+.wx-main > #forecast { order:-2; margin:8px 0 24px; }
+.wx-main:has(> #forecast) > #hourly { order:-1; margin-top:0; }
 .wx-main:has(> #forecast) .wx-photo { width:min(100%,700px); }
 @media(max-width:760px){
  .wx-main:has(> #forecast) .guide-crumb { margin-block:8px; }
@@ -109,7 +110,10 @@
 .snow-grid th{background:#eaf3f8;color:#244156}
 .snow-grid thead tr:first-child th{background:#153950;color:white}
 .snow-grid tr>:first-child{position:sticky;left:0;text-align:left;z-index:1}
-.snow-grid tr>:nth-child(4n+2){border-left:1px solid #9cb9ca}
+.snow-grid .day-start{border-left:1px solid #9cb9ca}
 .snow-grid td span{display:block;font-size:22px}
 .snow-grid td small{display:block;white-space:normal;max-width:78px;margin:auto}
 .snow-grid+small{display:block;margin:10px 0;line-height:1.4}
+.snow-grid thead tr+tr th small{display:block;font-size:12px;margin-top:3px;font-weight:500}
+.snow-grid th[aria-current=time]{background:#11658b;color:#fff}
+.snow-grid tbody td:nth-child(2){background:#f0f9ff}
