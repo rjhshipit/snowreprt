@@ -1,5 +1,5 @@
 import {reportEvent} from './analytics.js';
-import {directoryRows,escapeHtml as esc,fold,matches,prettyCount,groundPhoto,photoTag,photoCaption,setPhotoCredits,installImageFallback} from './directory.js';
+import {suggestions,directoryRows,escapeHtml as esc,fold,matches,prettyCount,groundPhoto,photoTag,photoCaption,setPhotoCredits,installImageFallback} from './directory.js';
 import {createWeek} from './week.js';
 import {regions, UTC_HOUR, summarize, season, inSeason, fetchBatch, weatherUrl} from './weather.js';
 import {fillIcons,icon} from './icons.js';
@@ -304,6 +304,48 @@ function ensureDirectory(){
    return directory;
  }).catch(e=>{catalogueReady=null;throw e;});return catalogueReady;
 }
+function installHomeSearch(){
+  const desk=$('#overview .atlas-desk');
+  desk.insertAdjacentHTML('beforebegin',`
+    <div class="sr-switch home-switch" role="group" aria-label="Find resorts">
+      <button type="button" aria-pressed="true">${icon('globe')} Globe</button>
+      <button type="button" aria-pressed="false">${icon('search')} Search</button>
+    </div>
+    <section class="quick-snow" hidden>
+      <div>
+        <h2>Find your snow forecast</h2>
+        <form role="search"><input autocomplete="off" type="search" aria-label="Resort, country or town" placeholder="Enter a resort, country or town">
+          <button aria-label="Open first result">${icon('search')}</button></form>
+        <div class="quick-results"></div>
+      </div>
+      <small>Verbier · ${photoCaption({id:'verbier'})}</small>
+    </section>`);
+  const panel=$('.quick-snow'), input=panel.querySelector('input'), results=$('.quick-results');
+  const [globe,search]=$$('.home-switch button');
+  function drawResults(){
+    const query=input.value.trim();
+    const hits=query?suggestions(directory,query):directory.filter(r=>['verbier','niseko','whistler','chamonix'].includes(r.id));
+    results.innerHTML=hits.map(r=>'<a href="'+esc(weekLink(r.id))+'"><b>'+esc(r.name)+'</b><span>'+esc(r.country)+' →</span></a>').join('') || '<p>No matches. Try another resort or country.</p>';
+    results.scrollTop=0;
+  }
+  function switchView(searching){
+    panel.hidden=!searching;
+    desk.hidden=searching;
+    globe.setAttribute('aria-pressed',String(!searching));
+    search.setAttribute('aria-pressed',String(searching));
+    if(searching){
+      input.focus({preventScroll:true});
+      results.textContent='Loading resorts…';
+      loadMapDirectory().then(drawResults).catch(()=>{results.textContent='Could not load resorts. Tap Search to retry.';});
+    }
+  }
+  globe.onclick=()=>switchView(false);
+  search.onclick=()=>switchView(true);
+  input.oninput=()=>{if(directory.length)drawResults();};
+  panel.querySelector('form').onsubmit=e=>{e.preventDefault();results.querySelector('a')?.click();};
+  window.addEventListener('hashchange',()=>{if(!panel.hidden)switchView(false);});
+}
+
 async function start(){
  bind();
  const [catalog,seed,places,labels,photos]=await Promise.all([json('./resorts.json'),json('./weather-snapshot.json').catch(()=>({})),json('./geography/places.json'),json('./globe/labels.json').catch(()=>[]),json('/directory/featured-photos.json')]);
@@ -313,6 +355,7 @@ async function start(){
  for(const r of resorts){const local=stored?.[r.id];if(local?.hourly?.time?.includes(local.asOf)&&(!records[r.id]||local.asOf>=records[r.id].asOf)&&local.asOf<=UTC_HOUR())records[r.id]=local;}
  $('#watch-count').textContent=state.watch.size;
  atlasInputs={places,labels};refreshView();alignHash();
+ installHomeSearch();
  if(resorts.every(r=>records[r.id]?.asOf===UTC_HOUR()))lastCheck=Date.now();else updateWeather();
  setInterval(()=>{if(!document.hidden)updateWeather();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateWeather();});
 }
